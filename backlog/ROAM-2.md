@@ -6,7 +6,7 @@ priority: high
 labels: [dev]
 blocked_by: [ROAM-1]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T16:49:30Z
+updated: 2026-12-23T17:14:53Z
 ---
 
 ### Why
@@ -73,7 +73,8 @@ Building the real plugins.
 
 ## Definition of done
 
-- [ ] task ci passes on the final commit
+- [x] task ci passes on the final commit
+  Evidence: mise exec -- task ci exited 0 on merged main commit 8c7622c (security: 0 leaks, check:code: 10 files, check:scripts, check:format, test:tooling 6/6 passed).
 - [x] Every checked acceptance criterion has evidence naming the verification command and its result
   Evidence: Every checked AC (1-4) records its exact verification command and observed result.
 - [x] No test was deleted, skipped, or weakened
