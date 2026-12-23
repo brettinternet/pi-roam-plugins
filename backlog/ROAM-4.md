@@ -5,7 +5,7 @@ status: in-progress
 labels: [deploy]
 blocked_by: [ROAM-3]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T07:40:52Z
+updated: 2026-12-23T07:50:57Z
 ---
 
 ### Why
@@ -69,7 +69,8 @@ environment).
 
 ## Definition of done
 
-- [ ] task ci passes on the final commit
+- [x] task ci passes on the final commit
+  Evidence: mise exec -- task ci exited 0 on merged main commit 7b96d11 (security: 0 leaks, check:code: 8 files, check:scripts, check:format, test:tooling 4/4 passed).
 - [x] Every checked acceptance criterion has evidence naming the verification command and its result
   Evidence: All 6 acceptance criteria checked with concrete verification commands and results on commit d4a9fd3.
 - [x] No test was deleted, skipped, or weakened
