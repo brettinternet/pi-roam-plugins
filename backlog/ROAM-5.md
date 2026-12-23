@@ -6,7 +6,7 @@ priority: high
 labels: [deploy]
 blocked_by: [ROAM-3, ROAM-4]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T05:17:33Z
+updated: 2026-12-23T05:33:27Z
 ---
 
 ### Why
@@ -17,16 +17,23 @@ through Radius or any other third party.
 ### Scope
 
 - `deploy/compose.example.yaml`: the ROAM-3 image and ROAM-4 config behind a reverse
-  proxy that terminates TLS. The proxy must pass the browser's `Host` with its port
-  and WebSocket upgrades on `/chord`.
-- First sign-in through the proxy: `--public-host <name>` for the first start, then
-  the name added under Public address so it persists.
-- Radius stays off: no Radius sign-in, remote access off, backups not sent to Radius.
-- The hop from the proxy to Roam is clear text, sign-in tokens included. Keep it on a
-  private container network and never publish Roam's port on the host.
-- `docs/deploy.md`: the runbook, including owner link sign-in on a phone
-  (`pi-roam login --link`, or Sign in another device) and installing the page to the
-  Home Screen.
+  proxy that terminates TLS. Because Pi Roam 1.11.0 listens only on `127.0.0.1`, wire
+  the proxy to reach loopback without publishing Roam's port on the host (for example,
+  sharing the network namespace via `network_mode: "service:pi-roam"` or a loopback
+  sidecar on a private container network). The proxy must pass the browser's `Host`
+  with its port and WebSocket upgrades on `/chord`.
+- First sign-in and public host bootstrap: there is no `--public-host` flag in Pi
+  Roam 1.11.0. Reach the Pi once over loopback (e.g. an SSH local port forward to
+  `127.0.0.1:<port>`), run `pi-roam start` inside the container to print a fresh
+  loopback owner link (`owner-link`), sign in, and add the domain under **Public
+  address** in Settings so it persists.
+- Radius stays off: `pi.radius` off (or signed out with remote access locked off), no
+  Radius sign-in, backups not sent to Radius.
+- The hop from the proxy to Roam is clear text, sign-in tokens included. Keep it on
+  loopback / a private container network and never publish Roam's port on the host.
+- `docs/deploy.md`: the runbook, including signing in on a phone via **Sign in another
+  device** (device link / QR code, which opens at the public domain; owner links are
+  loopback-only) and installing the page to the Home Screen.
 
 ### Post-quantum transport
 
@@ -41,7 +48,7 @@ the private homelab repository.
 
 ### References
 
-- Roam `README.md` (reverse proxy guidance, `--host`, `--public-host`)
+- Roam `README.md` (reverse proxy guidance, loopback listener)
 - Roam `plugins/public-address/README.md`, `plugins/sign-in/README.md`
 
 ## Acceptance criteria
