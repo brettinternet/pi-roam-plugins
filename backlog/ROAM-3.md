@@ -5,7 +5,7 @@ status: todo
 priority: high
 labels: [deploy]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T05:32:21Z
+updated: 2026-12-23T05:32:22Z
 ---
 
 ### Why
@@ -53,7 +53,7 @@ documented installer downloads from `dl.earendil.com`; the npm package
 ## Acceptance criteria
 
 - [ ] The image builds with Pi Roam pinned to the version in package.json. Verify: docker build -f deploy/Dockerfile -t pi-roam:dev . exits 0 and pi-roam status in a running container reports that version
-- [ ] The container runs as a non-root user with --cap-drop ALL and --security-opt no-new-privileges, and answers the page for a host name admitted with --public-host. Verify: docker run with those flags, then curl with that Host header returns 200
+- [ ] The container runs as a non-root user with --cap-drop ALL and --security-opt no-new-privileges, answers on loopback (127.0.0.1), and refuses an unknown Host header. Verify: docker run with those flags, then docker exec curl to 127.0.0.1 returns 200 and an unknown Host header is rejected
 - [ ] The Pi survives a container replacement: stop, remove and start again on the same /data volume keeps the sign-in and sessions. Verify: sign in, recreate the container, reload the page still signed in
 - [ ] The read-only root filesystem result is recorded in docs/deploy.md: either the exact tmpfs mounts that make --read-only work through an Apply, or what fails. Verify: docker run --read-only with the documented mounts, then pi-roam apply
 - [ ] The image healthcheck reports healthy while the server runs and unhealthy after it is stopped. Verify: docker inspect --format {{.State.Health.Status}}
