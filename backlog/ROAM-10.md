@@ -5,7 +5,7 @@ status: todo
 labels: [assistant]
 blocked_by: [ROAM-2]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T05:33:30Z
+updated: 2026-12-23T06:27:48Z
 ---
 
 ### Why
@@ -19,9 +19,15 @@ curated long-term memory.
 - Scaffold `plugins/memory` as its own plugin, so it can also apply to ephemeral chat
   sessions (ROAM-12), not only the Assistant.
 - **Core memory:** a small set of owner-visible, owner-editable Markdown notes
-  (profile, preferences, projects, people) rendered into the prompt as one section
-  with a hard character budget. The text changes only when a note does.
-- **Recall:** `save`, `search` and `read` tools over dated notes in the plugin store.
+  (profile, preferences, projects, people, notifications) rendered into the prompt as
+  one section with a hard character budget. The text changes only when a note does.
+  Expose `read_core` and `update_core` agent tools (gated to places where the memory
+  thing permits agent core edits, e.g. the private Assistant place) so the assistant
+  can update preferences or notification rules when asked.
+- **Recall:** `save`, `search`, `read`, and `forget` tools over dated notes in the
+  plugin store. Each saved note records `provenance` (`user_stated`,
+  `external_observed`, or `inferred`) and optional `supersedesId` so outdated facts
+  stop surfacing in default search results without silent overwrites.
 - Keep authoritative core and recall notes in Chord tables/documents (automatically
   covered by `pi.backup`); treat any sidecar `node:sqlite` FTS5 index (like
   `pi.search`'s `server/search.sqlite`) as rebuildable derived data outside backups.
@@ -35,7 +41,8 @@ scan over Chord tables.
 
 ### Out of scope
 
-Automatic memory hygiene, temporal memory, embeddings.
+Automatic memory hygiene (`memory_hygiene_propose`/`apply`), temporal `asOf` queries,
+embeddings.
 
 ### Tests worth having
 
@@ -44,6 +51,9 @@ Automatic memory hygiene, temporal memory, embeddings.
 - A session at a place where memory is disabled, or one a guest holds without Read,
   gets neither the section nor the tools. Failure caught: private memory leaking into
   a shared session.
+- A superseded or forgotten note is excluded from default search, and provenance is
+  preserved verbatim on read/search so untrusted `external_observed` facts are not
+  confused with `user_stated` facts.
 
 Once a version has run on the deployed Pi, any change to stored data needs a version,
 a migration and a test that opens the old store (`docs/data.md`).
