@@ -5,7 +5,7 @@ status: in-progress
 priority: high
 labels: [dev]
 created: 2026-12-23T05:13:44Z
-updated: 2026-12-23T16:24:16Z
+updated: 2026-12-23T16:24:17Z
 ---
 
 ### Why
@@ -48,7 +48,7 @@ Sign a model provider in on the dev Pi's Home first run. Later items need a mode
 - [x] README documents the dev loop and .pi-dev/ is gitignored. Verify: git check-ignore .pi-dev
   Evidence: git check-ignore .pi-dev exited 0 and printed '.pi-dev' on commit 5ce3497; README.md documents Local dev Pi loop.
 
-- [ ] Human: fix host ancestor dir permissions (chmod 755 /Users/brett/dev /Users/brett/dev/me — currently 0777, which Pi Roam's config trust walker refuses for .pi-dev/pi.json), run `task roam:start`, open the printed owner link (http://127.0.0.1:8899/_pi-roam/sign-in/owner/#...), and sign a model provider in on Home first run. Expected: a new session answers a message.
+- [ ] A model provider is configured on the dev Pi (via .env.local -> .pi-dev/models.json or Home sign-in) and a new session answers a message. Verify: start dev Pi with .env.local, open a new session, and observe a real reply
 
 ## Definition of done
 
