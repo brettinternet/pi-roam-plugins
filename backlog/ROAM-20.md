@@ -5,7 +5,7 @@ status: in-progress
 labels: [assistant]
 blocked_by: [ROAM-6, ROAM-11]
 created: 2026-12-23T06:27:50Z
-updated: 2026-12-23T21:36:01Z
+updated: 2026-12-23T21:46:13Z
 ---
 
 ### Why
@@ -48,7 +48,8 @@ multiplayer demos in ROAM-13).
 
 ## Definition of done
 
-- [ ] task ci passes on the final commit
+- [x] task ci passes on the final commit
+  Evidence: mise exec -- task ci exited 0 on merged main commit 078ee1e (security: 0 leaks; check:code: 50 files clean, no findings; check:scripts + check:format clean; test:server 27 pass / 1 browser-gated skip / 0 fail; test:page 7/7 pass; test:tooling 6/6 pass); independent Verify: PASS @ 5ff340b
 - [x] Every checked acceptance criterion has evidence naming the verification command and its result
   Evidence: AC1-3 evidence names commit 5ff340b, the verification performed (live dev Pi + Playwright desktop/phone viewport, task check:format) and observed results
 - [x] No test was deleted, skipped, or weakened
