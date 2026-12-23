@@ -87,6 +87,36 @@ tasks:
       mise exec node -- node --disable-warning=ExperimentalWarning
       scripts/new-plugin.ts {{.CLI_ARGS}}
 
+  roam:start:
+    desc: Start the local dev Pi (.pi-dev/, port 8899) and register workspace plugins
+    cmd: >-
+      mise exec node -- node --disable-warning=ExperimentalWarning
+      scripts/dev-pi.ts start
+
+  roam:stop:
+    desc: Stop the local dev Pi
+    cmd: >-
+      mise exec node -- node --disable-warning=ExperimentalWarning
+      scripts/dev-pi.ts stop
+
+  roam:status:
+    desc: Show the local dev Pi status
+    cmd: >-
+      mise exec node -- node --disable-warning=ExperimentalWarning
+      scripts/dev-pi.ts status
+
+  roam:login:
+    desc: Print a fresh owner sign-in link for the local dev Pi
+    cmd: >-
+      mise exec node -- node --disable-warning=ExperimentalWarning
+      scripts/dev-pi.ts login
+
+  roam:apply:
+    desc: Register new workspace plugins and apply pending edits without restarting
+    cmd: >-
+      mise exec node -- node --disable-warning=ExperimentalWarning
+      scripts/dev-pi.ts apply
+
   ci:
     desc: Full local and CI gate (security, static checks, and tests)
     cmds:
