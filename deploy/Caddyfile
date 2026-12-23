@@ -1,0 +1,19 @@
+# Reverse proxy for Pi Roam.
+#
+# In production, set ROAM_DOMAIN to your public domain (e.g. roam.example.com)
+# and leave ROAM_TLS unset so Caddy manages TLS certificates automatically.
+#
+# For local testing with a non-public hostname (e.g. roam.localtest.me), set
+# ROAM_TLS="tls internal". Hostnames under *.localhost use Caddy's internal CA
+# automatically.
+{$ROAM_DOMAIN:roam.example.com} {
+	{$ROAM_TLS}
+
+	# Pi Roam 1.11.0 listens strictly on 127.0.0.1:8799. deploy/loopback-bridge.mjs
+	# forwards 0.0.0.0:8798 -> 127.0.0.1:8799 inside the pi-roam container on the
+	# private Compose network; Pi Roam's port is never published on the host.
+	#
+	# Caddy's reverse_proxy preserves the browser's Host header (including any
+	# non-default port) and proxies WebSocket upgrades on /chord automatically.
+	reverse_proxy pi-roam:8798
+}

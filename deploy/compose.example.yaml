@@ -1,0 +1,76 @@
+# Example Compose deployment for Pi Roam behind Caddy with TLS termination.
+#
+# Tracked files use the placeholder domain roam.example.com. Copy or override
+# this file in your private homelab repository with your real domain, secret
+# file path, and plugin directory.
+#
+# Before starting, create the provider API key secret file on the host (mode
+# 0444, or owned by uid 1000 mode 0400) or point ROAM_PROVIDER_API_KEY_FILE at
+# an existing secret file.
+
+services:
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "${ROAM_HTTP_PORT:-80}:80"
+      - "${ROAM_HTTPS_PORT:-443}:443"
+    environment:
+      ROAM_DOMAIN: "${ROAM_DOMAIN:-roam.example.com}"
+      ROAM_TLS: "${ROAM_TLS:-}"
+    networks:
+      - pi-roam-net
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+
+  pi-roam:
+    image: pi-roam:dev
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    # Forward the private Compose network (8798) to Pi Roam's loopback listener
+    # (127.0.0.1:8799) without publishing any port on the host.
+    command:
+      - node
+      - /etc/pi-roam/loopback-bridge.mjs
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 2g
+    networks:
+      - pi-roam-net
+    volumes:
+      - pi-roam-data:/data
+      - pi-roam-backup:/backup
+      - ./config:/config/pi/server/default:ro
+      - ./loopback-bridge.mjs:/etc/pi-roam/loopback-bridge.mjs:ro
+      - "${ROAM_PLUGINS_DIR:-..}:/plugins:ro"
+      - "${ROAM_PROVIDER_API_KEY_FILE:-./secrets/provider_api_key}:/run/secrets/provider_api_key:ro"
+    tmpfs:
+      - /home/node:rw,nosuid,uid=1000,gid=1000,mode=0700,size=256m
+      - /data/cache:rw,noexec,nosuid,uid=1000,gid=1000,mode=0700,size=256m
+      - /tmp:rw,noexec,nosuid,size=256m
+
+networks:
+  pi-roam-net:
+    driver: bridge
+
+volumes:
+  caddy-data:
+  caddy-config:
+  pi-roam-data:
+  pi-roam-backup:
