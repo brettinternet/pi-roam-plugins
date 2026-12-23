@@ -6,7 +6,7 @@ priority: high
 labels: [assistant]
 blocked_by: [ROAM-2]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T17:39:47Z
+updated: 2026-12-23T17:39:48Z
 ---
 
 ### Why
@@ -62,7 +62,8 @@ Schedules, ingest, delivery and memory (ROAM-7 through ROAM-10).
   Evidence: mise exec -- task test:server -- assistant (pass 4/4): SessionProbe asserts DEFAULT_PERSONA is in Assistant workspace_instructions, absent from Normal session, byte-identical across consecutive unchanged requests (renders[1] === renders[2], systemMessages.length === 1), and <identity> omits plugin-dev paths.
 - [x] A person with no role on the Assistant place cannot read its transcript or its persona. Verify: task test:server -- assistant (second principal is refused)
   Evidence: mise exec -- task test:server -- assistant (pass 4/4): second principal Bob (even with Viewer on Pi) cannot see Assistant place in Pi children and is refused Workspace, InstructionsKind (persona), and AgentConversation (transcript).
-- [ ] The send function places an input authored by the plugin, drawn with the plugin entry kind, and a repeated requestId places it once. Verify: task test:server -- assistant and task test:page -- assistant
+- [x] The send function places an input authored by the plugin, drawn with the plugin entry kind, and a repeated requestId places it once. Verify: task test:server -- assistant and task test:page -- assistant
+  Evidence: mise exec -- task test:server -- assistant (4/4 pass) and mise exec -- task test:page -- assistant (2/2 pass): Assistant.send places plugin-authored input with AssistantInput.kind, repeated requestId places it once, and web entryRenderer renders AssistantInput with source badge and fallback tag.
 - [ ] On the dev Pi, editing the persona in Settings changes how the next answer reads. Verify: set the persona to answer only in haiku, send a message, observe a haiku
 
 ## Definition of done
