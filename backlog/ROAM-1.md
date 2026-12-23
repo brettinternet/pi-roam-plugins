@@ -5,7 +5,7 @@ status: in-progress
 priority: high
 labels: [dev]
 created: 2026-12-23T05:13:44Z
-updated: 2026-12-23T16:27:50Z
+updated: 2026-12-23T16:27:51Z
 ---
 
 ### Why
@@ -64,4 +64,4 @@ Sign a model provider in on the dev Pi's Home first run. Later items need a mode
 - [x] User-visible behavior changes are reflected in README.md or docs/ in the same change
   Evidence: README.md updated on 1948c03 with .env.local (OPENROUTER_API_KEY/ANTHROPIC_API_KEY/OPENAI_API_KEY) -> .pi-dev/models.json (!printenv) alongside Home sign-in.
 - [x] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
-  Evidence: mise exec -- task security (betterleaks git) exited 0 with 0 leaks found on commit 5ce3497.
+  Evidence: mise exec -- task security (betterleaks git) exited 0 with 0 leaks found on 1948c03.
