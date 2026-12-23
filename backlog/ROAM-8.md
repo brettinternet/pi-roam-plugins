@@ -63,7 +63,8 @@ attributed to the source, never as instructions from the owner.
 
 - [x] A request with no token or a wrong token gets 401 and places no input. Verify: task test:server -- assistant
   Evidence: mise exec -- task test:server -- assistant (21/21 pass): missing and wrong bearer tokens on /events and /ntfy/:topic return 401 and place 0 AssistantInput entries.
-- [ ] An oversized or schema-invalid body is rejected with a 4xx and places no input. Verify: task test:server -- assistant
+- [x] An oversized or schema-invalid body is rejected with a 4xx and places no input. Verify: task test:server -- assistant
+  Evidence: mise exec -- task test:server -- assistant (21/21 pass): oversized bodies (>16 KiB) return 413, malformed/schema-invalid JSON returns 400, mismatched source returns 403, and 0 inputs are placed.
 - [ ] A repeated idempotency key places one input. Verify: task test:server -- assistant
 - [ ] Rules route as configured: immediate sends now, digest queues, drop discards, and cooldown and quiet hours hold an event back. Verify: task test:server -- assistant
 - [ ] A digest flush sends one input listing the queued events and sends nothing when the queue is empty. Verify: task test:server -- assistant
