@@ -25,6 +25,8 @@ export const messages = assistantPlugin.messages({
 		quietIfNothing: "Quiet if nothing (NO_REPLY)",
 		flushDigest: "Flush event digest queue",
 		save: "Save",
+		makeMissingTiming: "Add when it runs",
+		makeMissingPrompt: "Add a prompt",
 		nextRun: (value: string) => `Next run: ${value}`,
 		noNextRun: "Next run: none",
 		lastRun: (outcome: string, at: string) => `Last run: ${outcome} (${at})`,

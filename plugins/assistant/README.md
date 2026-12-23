@@ -55,8 +55,10 @@ place or session:
 
 - **Timing:** 5-field cron expression evaluated DST-safely in an IANA timezone, fixed elapsed
   interval, or one-shot timestamp.
-- **Settings UI:** Edit timing, timezone, prompt, `quietIfNothing`, or enable/disable any schedule
-  in **Settings** on the Assistant place or session.
+- **Settings UI:** Add one with **New here → Schedule** in **Settings** on the Assistant place
+  (timing, timezone prefilled from the browser, prompt, and switches), then edit timing, timezone,
+  prompt, `quietIfNothing`, or enable/disable it in its Settings. `docs/assistant.md` walks
+  through a morning briefing that reads an MCP server's tools.
 - **Quiet suppression (`quietIfNothing`):** Appends an instruction telling the assistant to reply
   with exact `NO_REPLY` when nothing needs attention. When the completed answer is `NO_REPLY`, the
   run is recorded as `suppressed` (so downstream notification plugins send no doorbell).

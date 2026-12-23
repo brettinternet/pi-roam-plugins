@@ -31,6 +31,7 @@ import { messages } from "./messages.ts";
 import {
 	SCHEDULE_SETTINGS_READ,
 	SCHEDULER_SETTINGS_READ,
+	ScheduleMake,
 	SchedulerSettings,
 	ScheduleSettings,
 } from "./schedule-settings.tsx";
@@ -46,6 +47,7 @@ export default defineFacet((_host, self) => {
 		icon: CalendarMonthIcon,
 		views: [],
 		settings: { component: ScheduleSettings, read: SCHEDULE_SETTINGS_READ },
+		make: { component: ScheduleMake },
 	});
 	thingPage(self, SchedulerKind, {
 		title: messages.message("schedulerTitle"),
