@@ -1,9 +1,10 @@
 // Manages a local development Pi Roam instance under `.pi-dev/` on a fixed non-default port.
 
 import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync, realpathSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseEnv } from "node:util";
 
 const DEFAULT_ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const BIN_DIR = join(DEFAULT_ROOT, "node_modules", ".bin");
@@ -13,10 +14,88 @@ const rootDir = resolve(process.env.ROAM_DEV_ROOT ?? DEFAULT_ROOT);
 const devDir = resolve(rootDir, process.env.ROAM_DEV_DIR ?? ".pi-dev");
 const devPort = process.env.ROAM_DEV_PORT ?? "8899";
 
+const PROVIDER_ENV_KEYS = [
+	{ provider: "openrouter", envVar: "OPENROUTER_API_KEY" },
+	{ provider: "anthropic", envVar: "ANTHROPIC_API_KEY" },
+	{ provider: "openai", envVar: "OPENAI_API_KEY" },
+] as const;
+
+/** Type guard for plain JSON objects. */
+function isRecord(value: unknown): value is Record<string, unknown> {
+	return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/** Loads `.env` and `.env.local` from `rootDir` without overriding already-set `process.env` variables. */
+function loadDevEnv(baseEnv: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
+	const resolved: NodeJS.ProcessEnv = { ...baseEnv };
+	for (const file of [".env.local", ".env"]) {
+		const envPath = join(rootDir, file);
+		if (!existsSync(envPath)) continue;
+		const parsed = parseEnv(readFileSync(envPath, "utf8"));
+		for (const [key, value] of Object.entries(parsed)) {
+			if (value !== undefined && resolved[key] === undefined) {
+				resolved[key] = value;
+			}
+		}
+	}
+	return resolved;
+}
+
+/**
+ * Ensures `<devDir>/models.json` (mode 0600) configures any built-in provider whose API key env var is set,
+ * referencing the key via `!printenv <VAR>` so literal secrets are never written to disk.
+ */
+function syncModelsConfig(env: NodeJS.ProcessEnv): void {
+	const active = PROVIDER_ENV_KEYS.filter(({ envVar }) => {
+		const value = env[envVar];
+		return typeof value === "string" && value.trim() !== "";
+	});
+	if (active.length === 0) return;
+
+	mkdirSync(devDir, { recursive: true, mode: 0o700 });
+	const modelsPath = join(devDir, "models.json");
+
+	let doc: Record<string, unknown> = { providers: {} };
+	let existed = false;
+	if (existsSync(modelsPath)) {
+		existed = true;
+		try {
+			const parsed: unknown = JSON.parse(readFileSync(modelsPath, "utf8"));
+			if (!isRecord(parsed)) return;
+			doc = parsed;
+		} catch {
+			// Preserve hand-edited or JSONC models.json files rather than overwriting them.
+			return;
+		}
+	}
+
+	const providers: Record<string, unknown> = isRecord(doc.providers) ? { ...doc.providers } : {};
+	let changed = !existed || !isRecord(doc.providers);
+	for (const { provider, envVar } of active) {
+		const apiKey = `!printenv ${envVar}`;
+		const existing = providers[provider];
+		if (isRecord(existing)) {
+			if (existing.apiKey === undefined) {
+				providers[provider] = { ...existing, apiKey };
+				changed = true;
+			}
+		} else {
+			providers[provider] = { apiKey };
+			changed = true;
+		}
+	}
+
+	if (!changed) return;
+	const nextDoc = { ...doc, providers };
+	writeFileSync(modelsPath, `${JSON.stringify(nextDoc, null, "\t")}\n`, { encoding: "utf8", mode: 0o600 });
+	chmodSync(modelsPath, 0o600);
+}
+
 /** Runs `pi-roam` with inherited stdio and exits with its status on failure. */
-function runPiRoam(args: readonly string[]): void {
+function runPiRoam(args: readonly string[], env: NodeJS.ProcessEnv = process.env): void {
 	const result = spawnSync(process.execPath, [PI_ROAM_BIN, ...args], {
 		cwd: rootDir,
+		env,
 		stdio: "inherit",
 	});
 	if (result.error !== undefined) throw result.error;
@@ -92,19 +171,25 @@ function syncPluginSources(quietIfEmpty: boolean): void {
 const [command] = process.argv.slice(2);
 
 switch (command) {
-	case "start":
-		runPiRoam(["start", "--dir", devDir, "--port", devPort]);
+	case "start": {
+		const devEnv = loadDevEnv();
+		syncModelsConfig(devEnv);
+		runPiRoam(["start", "--dir", devDir, "--port", devPort], devEnv);
 		syncPluginSources(false);
 		break;
+	}
 	case "stop":
 		runPiRoam(["stop", "--dir", devDir]);
 		break;
 	case "status":
 		runPiRoam(["status", "--dir", devDir]);
 		break;
-	case "login":
-		runPiRoam(["start", "--dir", devDir, "--port", devPort]);
+	case "login": {
+		const devEnv = loadDevEnv();
+		syncModelsConfig(devEnv);
+		runPiRoam(["start", "--dir", devDir, "--port", devPort], devEnv);
 		break;
+	}
 	case "apply":
 		syncPluginSources(true);
 		runPiRoam(["apply", "--dir", devDir]);

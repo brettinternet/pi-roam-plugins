@@ -1,11 +1,17 @@
 # Dependencies
 node_modules/
 
+# Environment
+.env
+.env.local
+.env.*.local
+
 # Tools
 /Taskfile.yaml
 /Taskfile.yml
 /.task/
 /.pi-dev
+/..pi-dev.secrets-key-*/
 mise.local.toml
 mise.*.local.toml
 

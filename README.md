@@ -55,7 +55,12 @@ task roam:stop     # Stop the dev Pi and its workers
 ```
 
 1. Run `task roam:start` and open the printed owner link in your browser.
-2. On first run, sign a model provider in on **Home** so new sessions can answer messages.
+2. Configure a model provider either by signing in on **Home** on first run, or by placing
+   `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY`, or `OPENAI_API_KEY` in gitignored `.env.local`
+   (or `.env` / your shell environment). On `roam:start`, `scripts/dev-pi.ts` loads `.env` and
+   `.env.local` without overriding existing environment variables and writes
+   `.pi-dev/models.json` (`0600`) using `"apiKey": "!printenv <VAR>"` so literal secrets are
+   never stored on disk.
 3. Scaffold or edit a plugin under `plugins/<name>/`, then run `task roam:apply` and reload
    the page to see the change without restarting the server.
 

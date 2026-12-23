@@ -9,6 +9,7 @@ import {
 	readFileSync,
 	realpathSync,
 	rmSync,
+	statSync,
 	symlinkSync,
 	writeFileSync,
 } from "node:fs";
@@ -233,6 +234,89 @@ describe("dev-pi", () => {
 			const statusAfterStop = runDevPi("status");
 			assert.notEqual(statusAfterStop.status, 0, "status should exit non-zero when stopped");
 			assert.match(statusAfterStop.stdout, /^not running\b/, statusAfterStop.stdout);
+		} finally {
+			runDevPi("stop");
+			rmSync(baseDir, { recursive: true, force: true });
+		}
+	});
+
+	it("loads .env.local into dev Pi and writes models.json with !printenv references that pass config check", () => {
+		const baseDir = mkdtempSync(join(tmpdir(), "pi-roam-dev-env-"));
+		const repoDir = join(baseDir, "repo");
+		const devDir = join(baseDir, "pi-dev");
+		const devPiScript = join(ROOT, "scripts", "dev-pi.ts");
+		const openRouterPlaceholder = "placeholder-openrouter-value";
+		const openAiPlaceholder = "placeholder-openai-value";
+		const env: Record<string, string> = {
+			ROAM_DEV_ROOT: repoDir,
+			ROAM_DEV_DIR: devDir,
+			ROAM_DEV_PORT: "0",
+			OPENROUTER_API_KEY: "",
+			ANTHROPIC_API_KEY: "",
+			OPENAI_API_KEY: "",
+		};
+		const runDevPi = (subcommand: string, extraEnv?: Record<string, string>) => {
+			const mergedEnv = { ...process.env, ...env, ...extraEnv };
+			delete mergedEnv.NODE_TEST_CONTEXT;
+			for (const key of ["OPENROUTER_API_KEY", "ANTHROPIC_API_KEY", "OPENAI_API_KEY"]) {
+				if (mergedEnv[key] === "") delete mergedEnv[key];
+			}
+			const result = spawnSync(
+				process.execPath,
+				["--disable-warning=ExperimentalWarning", devPiScript, subcommand],
+				{ cwd: ROOT, env: mergedEnv, encoding: "utf8" },
+			);
+			if (result.error !== undefined) throw result.error;
+			return {
+				status: result.status ?? 1,
+				stdout: result.stdout ?? "",
+				stderr: result.stderr ?? "",
+			};
+		};
+
+		try {
+			mkdirSync(repoDir);
+			copyFileSync(join(ROOT, "package.json"), join(repoDir, "package.json"));
+			symlinkSync(join(ROOT, "node_modules"), join(repoDir, "node_modules"), "dir");
+			writeFileSync(
+				join(repoDir, ".env.local"),
+				`OPENROUTER_API_KEY=${openRouterPlaceholder}\nOPENAI_API_KEY=${openAiPlaceholder}\n`,
+				"utf8",
+			);
+
+			const started = runDevPi("start");
+			assert.equal(started.status, 0, `${started.stdout}\n${started.stderr}`);
+
+			const modelsPath = join(devDir, "models.json");
+			const rawModels = readFileSync(modelsPath, "utf8");
+			assert.equal(
+				rawModels.includes(openRouterPlaceholder),
+				false,
+				"models.json must never contain literal OPENROUTER_API_KEY",
+			);
+			assert.equal(
+				rawModels.includes(openAiPlaceholder),
+				false,
+				"models.json must never contain literal OPENAI_API_KEY",
+			);
+			assert.equal(statSync(modelsPath).mode & 0o777, 0o600, "models.json should have mode 0600");
+
+			const parsed = JSON.parse(rawModels) as {
+				providers: Record<string, { apiKey?: string }>;
+			};
+			assert.deepEqual(parsed, {
+				providers: {
+					openrouter: { apiKey: "!printenv OPENROUTER_API_KEY" },
+					openai: { apiKey: "!printenv OPENAI_API_KEY" },
+				},
+			});
+
+			const configCheck = exec(
+				process.execPath,
+				[join(BIN_DIR, "pi-roam"), "config", "check", "--dir", devDir],
+				ROOT,
+			);
+			assert.equal(configCheck.status, 0, `${configCheck.stdout}\n${configCheck.stderr}`);
 		} finally {
 			runDevPi("stop");
 			rmSync(baseDir, { recursive: true, force: true });
