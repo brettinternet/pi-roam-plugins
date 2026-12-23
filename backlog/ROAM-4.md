@@ -5,7 +5,7 @@ status: in-progress
 labels: [deploy]
 blocked_by: [ROAM-3]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T07:40:51Z
+updated: 2026-12-23T07:40:52Z
 ---
 
 ### Why
@@ -74,5 +74,6 @@ environment).
   Evidence: All 6 acceptance criteria checked with concrete verification commands and results on commit d4a9fd3.
 - [x] No test was deleted, skipped, or weakened
   Evidence: mise exec -- task test:tooling passed 4/4 tests; no test was deleted, skipped, or weakened.
-- [ ] User-visible behavior changes are reflected in README.md or docs/ in the same change
+- [x] User-visible behavior changes are reflected in README.md or docs/ in the same change
+  Evidence: docs/deploy.md and README.md updated in commit d4a9fd3 with deploy/config/, !command secrets, bind-mounted plugin source rationale & rollout, --read-only /home/node tmpfs, and pi-roam restore --from drill.
 - [ ] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
