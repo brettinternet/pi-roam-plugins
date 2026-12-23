@@ -89,7 +89,8 @@ a migration and a test that opens the old store (`docs/data.md`).
   Evidence: No existing tests were deleted, skipped, or weakened; added plugins/memory/test/server.test.ts (6 tests) and plugins/memory/test/memory-view.test.tsx (1 test), all passing alongside task test:tooling (6/6).
 - [x] User-visible behavior changes are reflected in README.md or docs/ in the same change
   Evidence: Documented brettinternet.memory in plugins/memory/README.md, plugins/memory/CHANGELOG.md, and root README.md Plugins table.
-- [ ] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
+- [x] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
+  Evidence: mise exec -- task security (betterleaks) scanned 252.14 KB with 0 leaks; no private hostnames, domains, or tokens committed.
 
 ## Notes
 
