@@ -6,7 +6,7 @@ priority: high
 labels: [assistant]
 blocked_by: [ROAM-6]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T06:26:56Z
+updated: 2026-12-23T16:48:42Z
 ---
 
 ### Why
@@ -75,3 +75,7 @@ digests. Roam ships no scheduler.
 - [ ] No test was deleted, skipped, or weakened
 - [ ] User-visible behavior changes are reflected in README.md or docs/ in the same change
 - [ ] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
+
+## Notes
+
+ROAM-2 findings (docs/findings.md): (Q5) Confirmed host-lifetime self.open(start, stop) timer stops cleanly before the new generation starts across both Apply and pi-roam restart with zero double firing. (Q1) Observe run completion via Workspace.activity.watch(root) and read SessionControl.answer for NO_REPLY quiet suppression.
