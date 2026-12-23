@@ -1,12 +1,12 @@
 ---
 id: ROAM-7
 title: Fire scheduled prompts and reminders into the Assistant session
-status: in-progress
+status: done
 priority: high
 labels: [assistant]
 blocked_by: [ROAM-6]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T18:15:27Z
+updated: 2026-12-23T18:15:28Z
 ---
 
 ### Why
