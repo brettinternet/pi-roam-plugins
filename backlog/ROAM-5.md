@@ -74,4 +74,5 @@ the private homelab repository.
   Evidence: No tests were deleted, skipped, or weakened
 - [x] User-visible behavior changes are reflected in README.md or docs/ in the same change
   Evidence: docs/deploy.md documents deploy/compose.example.yaml, deploy/Caddyfile, deploy/loopback-bridge.mjs, X25519MLKEM768 verification, loopback owner-link bootstrap, phone Sign in another device + Home Screen install, and Radius-off verification
-- [ ] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
+- [x] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
+  Evidence: Tracked files use only roam.example.com and placeholder values; task security (betterleaks) passed with no leaks found
