@@ -5,7 +5,7 @@ status: todo
 labels: [assistant]
 blocked_by: [ROAM-2]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T05:17:33Z
+updated: 2026-12-23T05:33:30Z
 ---
 
 ### Why
@@ -22,13 +22,16 @@ curated long-term memory.
   (profile, preferences, projects, people) rendered into the prompt as one section
   with a hard character budget. The text changes only when a note does.
 - **Recall:** `save`, `search` and `read` tools over dated notes in the plugin store.
+- Keep authoritative core and recall notes in Chord tables/documents (automatically
+  covered by `pi.backup`); treat any sidecar `node:sqlite` FTS5 index (like
+  `pi.search`'s `server/search.sqlite`) as rebuildable derived data outside backups.
 - Memory is a thing at a place, so it applies there and below and can be disabled
   for a place. A guest in a shared session must not get the owner's memory.
 
 ### Depends on findings
 
-ROAM-2 question 4 decides whether search is full-text in the store, a scan, or an
-own index.
+ROAM-2 question 4 decides whether search uses a derived `node:sqlite` FTS5 index or a
+scan over Chord tables.
 
 ### Out of scope
 
@@ -49,7 +52,7 @@ a migration and a test that opens the old store (`docs/data.md`).
 
 - Roam `docs/recipes.md`: "I want to put text in the agent's prompt", "I want an
   agent tool for my kind", "I want to change a kind after it shipped"
-- Roam `docs/data.md`, `plugins/markdown-documents/` (the model kind)
+- Roam `docs/data.md`, `plugins/markdown-documents/` (the model kind), `plugins/search/README.md`
 
 ## Acceptance criteria
 
