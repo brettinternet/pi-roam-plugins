@@ -6,7 +6,7 @@ priority: high
 labels: [assistant]
 blocked_by: [ROAM-2]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T17:39:46Z
+updated: 2026-12-23T17:39:47Z
 ---
 
 ### Why
@@ -56,7 +56,8 @@ Schedules, ingest, delivery and memory (ROAM-7 through ROAM-10).
 
 - [x] A fresh Pi has exactly one private Assistant place with one session after Apply, and a second Apply and a restart create no more. Verify: task test:server -- assistant
   Evidence: mise exec -- task test:server -- assistant (pass 4/4): fresh Pi seeds exactly one private AssistantPlace and one private SessionWorkspace, and both t.apply() and t.restart() preserve the same IDs with count 1.
-- [ ] Agents in the Assistant session hold no read, write, edit, bash or terminal tools. Verify: task test:server -- assistant (asserts the installed tool names)
+- [x] Agents in the Assistant session hold no read, write, edit, bash or terminal tools. Verify: task test:server -- assistant (asserts the installed tool names)
+  Evidence: mise exec -- task test:server -- assistant (pass 4/4): SessionProbe asserts Assistant directTools excludes read/write/edit/bash and callableTools has 0 pi__tools__coding__* and 0 pi__terminals__tools__* tools, while sibling Normal session retains them.
 - [ ] The persona text is in the Assistant session prompt, in no other session prompt, and byte-identical across two requests when unchanged. Verify: task test:server -- assistant
 - [ ] A person with no role on the Assistant place cannot read its transcript or its persona. Verify: task test:server -- assistant (second principal is refused)
 - [ ] The send function places an input authored by the plugin, drawn with the plugin entry kind, and a repeated requestId places it once. Verify: task test:server -- assistant and task test:page -- assistant
