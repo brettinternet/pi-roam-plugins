@@ -5,7 +5,7 @@ status: in-progress
 priority: high
 labels: [deploy]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T07:19:49Z
+updated: 2026-12-23T07:19:50Z
 ---
 
 ### Why
@@ -54,7 +54,8 @@ documented installer downloads from `dl.earendil.com`; the npm package
 
 - [x] The image builds with Pi Roam pinned to the version in package.json. Verify: docker build -f deploy/Dockerfile -t pi-roam:dev . exits 0 and pi-roam status in a running container reports that version
   Evidence: commit cd246a7: docker build -f deploy/Dockerfile -t pi-roam:dev . exited 0 (verified @earendil-works/pi-roam@1.11.0 SHA-512 against bun.lock); docker exec pi-roam status reported running with version 1.11.0 matching package.json.
-- [ ] The container runs as a non-root user with --cap-drop ALL and --security-opt no-new-privileges, answers on loopback (127.0.0.1), and refuses an unknown Host header. Verify: docker run with those flags, then docker exec curl to 127.0.0.1 returns 200 and an unknown Host header is rejected
+- [x] The container runs as a non-root user with --cap-drop ALL and --security-opt no-new-privileges, answers on loopback (127.0.0.1), and refuses an unknown Host header. Verify: docker run with those flags, then docker exec curl to 127.0.0.1 returns 200 and an unknown Host header is rejected
+  Evidence: commit cd246a7: docker run --cap-drop ALL --security-opt no-new-privileges --memory 2g ran as uid=1000(node) gid=1000(node); docker exec curl http://127.0.0.1:8799/ returned 200; curl -H 'Host: evil.example.com' http://127.0.0.1:8799/ returned 403; OpenSSH_10.0p2 with mlkem768x25519-sha256 verified.
 - [ ] The Pi survives a container replacement: stop, remove and start again on the same /data volume keeps the sign-in and sessions. Verify: sign in, recreate the container, reload the page still signed in
 - [ ] The read-only root filesystem result is recorded in docs/deploy.md: either the exact tmpfs mounts that make --read-only work through an Apply, or what fails. Verify: docker run --read-only with the documented mounts, then pi-roam apply
 - [ ] The image healthcheck reports healthy while the server runs and unhealthy after it is stopped. Verify: docker inspect --format {{.State.Health.Status}}
