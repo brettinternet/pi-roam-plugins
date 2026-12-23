@@ -74,7 +74,8 @@ Schedules, ingest, delivery and memory (ROAM-7 through ROAM-10).
   Evidence: All 6 acceptance criteria have recorded commands and observed results on commit 168bf09.
 - [x] No test was deleted, skipped, or weakened
   Evidence: No existing test was deleted, skipped, or weakened; added 4 server tests and 2 page stand-in tests for plugins/assistant.
-- [ ] User-visible behavior changes are reflected in README.md or docs/ in the same change
+- [x] User-visible behavior changes are reflected in README.md or docs/ in the same change
+  Evidence: Updated plugins/assistant/README.md (including Persona vs always-on <identity> note) and root README.md Plugins table in commit 168bf09.
 - [ ] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
 
 ## Notes
