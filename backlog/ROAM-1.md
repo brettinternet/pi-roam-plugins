@@ -5,7 +5,7 @@ status: in-progress
 priority: high
 labels: [dev]
 created: 2026-12-23T05:13:44Z
-updated: 2026-12-23T16:24:17Z
+updated: 2026-12-23T16:27:48Z
 ---
 
 ### Why
@@ -41,7 +41,8 @@ Sign a model provider in on the dev Pi's Home first run. Later items need a mode
 
 ## Acceptance criteria
 
-- [ ] task roam:start starts a Pi whose files live only under gitignored .pi-dev/ and task roam:status reports it running on the dev port. Verify: task roam:start && task roam:status
+- [x] task roam:start starts a Pi whose files live only under gitignored .pi-dev/ and task roam:status reports it running on the dev port. Verify: task roam:start && task roam:status
+  Evidence: Live in worktree on 1948c03: task roam:start && task roam:status exited 0, reporting running with data directory .pi-dev, port 8899, pid 83546; .pi-dev and sibling ..pi-dev.secrets-key-*/ are gitignored.
 - [ ] The repository is a folder plugin source of the dev Pi. Verify: node_modules/.bin/pi-roam plugin sources --dir .pi-dev --json lists this checkout
 - [ ] An edit to a plugin under plugins/ shows as pending and task roam:apply loads it without a restart. Verify: scaffold a sample plugin, edit its view text, task roam:apply, reload the page and observe the new text
 - [ ] task roam:stop stops the server and leaves no pi-roam process. Verify: task roam:stop && task roam:status reports not running
