@@ -61,7 +61,8 @@ the private homelab repository.
   Evidence: openssl s_client -connect roam.localhost:18443 -groups X25519MLKEM768 </dev/null completed TLSv1.3 handshake against caddy:2-alpine (v2.11.7 / Go 1.26.8) with 'Negotiated TLS1.3 group: X25519MLKEM768' and 'Cipher is TLS_AES_128_GCM_SHA256'
 - [x] The public address persists across restarts: after adding the host name in Public address and restarting, the page still loads at the name and invite links open there. Verify: docker compose restart, reload, and copy an invite link
   Evidence: After adding roam.localhost:18443 in Settings -> Public address, docker compose -p roam5test -f deploy/compose.example.yaml restart restarted both proxy and pi-roam cleanly (healthy), reloading https://roam.localhost:18443/ reconnected wss://roam.localhost:18443/chord (101), and Settings -> Share by link -> Create link generated https://roam.localhost:18443/_pi-roam/invite/#...
-- [ ] Nothing goes through Radius. Verify: pi-roam plugin list shows pi.radius off (or the Radius connection in Settings shows signed out with remote access off) and the server log shows no request to radius.pi.dev during a session
+- [x] Nothing goes through Radius. Verify: pi-roam plugin list shows pi.radius off (or the Radius connection in Settings shows signed out with remote access off) and the server log shows no request to radius.pi.dev during a session
+  Evidence: docker exec roam5test-pi-roam-1 pi-roam plugin list | rg radius showed 'earendil pi.radius off 1.11.0 set in /config/pi/server/default/pi.json'; docker logs roam5test-pi-roam-1 and /data/state logs contained zero requests to radius.pi.dev
 - [ ] Human: deploy to the homelab at the real domain from the private homelab repository, sign in on the phone via Sign in another device (device link or QR code), install the page to the Home Screen, and open a session off the home network. Expected: the session streams an answer on cellular
 
 ## Definition of done
