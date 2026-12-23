@@ -77,7 +77,8 @@ a migration and a test that opens the old store (`docs/data.md`).
 - [x] Memory carries across sessions. Verify: on the dev Pi state a preference in one session, ask the assistant to remember it, start a new session and see the preference applied
   Evidence: Live dev Pi (ROAM_DEV_PORT=8910 ROAM_DEV_DIR=.pi-dev-roam-10) verified: in Session 1 asked assistant to remember preference '[METRIC]' prefix and Celsius temperatures (assistant ran memory tool and saved), started brand-new Session 2, asked 'What is a comfortable room temperature?', and assistant replied '[METRIC] A comfortable room temperature is generally around 20–22 °C...'.
 
-- [ ] Saved notes preserve provenance (user_stated, external_observed, inferred), superseded or forgotten notes are excluded from default search, and update_core updates a core note when permitted while refusing places where core edits are disabled. Verify: task test:server -- memory
+- [x] Saved notes preserve provenance (user_stated, external_observed, inferred), superseded or forgotten notes are excluded from default search, and update_core updates a core note when permitted while refusing places where core edits are disabled. Verify: task test:server -- memory
+  Evidence: mise exec -- task test:server -- memory passed (6/6): provenance (user_stated, external_observed, inferred) preserved verbatim on search/read; superseded (supersedesId) and forgotten notes excluded from default search while readable by id; update_core updates core notes when allowCoreEdits=true and refuses when allowCoreEdits=false.
 
 ## Definition of done
 
