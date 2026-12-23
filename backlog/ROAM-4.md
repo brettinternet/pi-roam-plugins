@@ -1,11 +1,11 @@
 ---
 id: ROAM-4
 title: Configure the Pi from files (plugins, model provider, Radius off)
-status: todo
+status: in-progress
 labels: [deploy]
 blocked_by: [ROAM-3]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T06:26:55Z
+updated: 2026-12-23T07:26:02Z
 ---
 
 ### Why
