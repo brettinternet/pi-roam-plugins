@@ -5,7 +5,7 @@ status: in-progress
 labels: [deploy]
 blocked_by: [ROAM-3]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T07:40:43Z
+updated: 2026-12-23T07:40:51Z
 ---
 
 ### Why
@@ -70,7 +70,8 @@ environment).
 ## Definition of done
 
 - [ ] task ci passes on the final commit
-- [ ] Every checked acceptance criterion has evidence naming the verification command and its result
+- [x] Every checked acceptance criterion has evidence naming the verification command and its result
+  Evidence: All 6 acceptance criteria checked with concrete verification commands and results on commit d4a9fd3.
 - [ ] No test was deleted, skipped, or weakened
 - [ ] User-visible behavior changes are reflected in README.md or docs/ in the same change
 - [ ] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
