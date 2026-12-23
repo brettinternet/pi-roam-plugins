@@ -5,7 +5,7 @@ status: in-progress
 priority: high
 labels: [deploy]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T07:19:50Z
+updated: 2026-12-23T07:19:51Z
 ---
 
 ### Why
@@ -62,7 +62,8 @@ documented installer downloads from `dl.earendil.com`; the npm package
   Evidence: commit cd246a7: docs/deploy.md documents --read-only with -v pi-roam-data:/data, --tmpfs /tmp:rw,noexec,nosuid,size=256m, and optional --tmpfs /data/cache:rw,noexec,nosuid,uid=1000,gid=1000,mode=0700,size=256m; verified docker run --read-only with those mounts followed by docker exec pi-roam apply exited 0 ('server reloaded', 'web reloaded', 'applied').
 - [x] The image healthcheck reports healthy while the server runs and unhealthy after it is stopped. Verify: docker inspect --format {{.State.Health.Status}}
   Evidence: commit cd246a7: HEALTHCHECK CMD ['pi-roam', 'status']; docker inspect --format '{{.State.Health.Status}}' reported healthy while running, and transitioned to unhealthy after docker exec pi-roam stop.
-- [ ] docs/deploy.md records the install route chosen (npm package or installer) and why. Verify: read the section
+- [x] docs/deploy.md records the install route chosen (npm package or installer) and why. Verify: read the section
+  Evidence: commit cd246a7: docs/deploy.md section 'Install route' documents choosing the npm package (@earendil-works/pi-roam) over the dl.earendil.com installer with exact package.json pinning, SHA-512 verification against bun.lock, and --ignore-scripts.
 
 ## Definition of done
 
