@@ -6,7 +6,7 @@ priority: high
 labels: [deploy]
 blocked_by: [ROAM-3, ROAM-4]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T08:04:52Z
+updated: 2026-12-23T08:04:53Z
 ---
 
 ### Why
@@ -70,6 +70,7 @@ the private homelab repository.
 - [ ] task ci passes on the final commit
 - [x] Every checked acceptance criterion has evidence naming the verification command and its result
   Evidence: ACs 1-5 each record the verification command and observed output; AC 6 remains unchecked as the Human homelab/cellular check
-- [ ] No test was deleted, skipped, or weakened
+- [x] No test was deleted, skipped, or weakened
+  Evidence: No tests were deleted, skipped, or weakened
 - [ ] User-visible behavior changes are reflected in README.md or docs/ in the same change
 - [ ] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
