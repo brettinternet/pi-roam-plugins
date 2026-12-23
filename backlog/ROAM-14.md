@@ -5,7 +5,7 @@ status: todo
 labels: [deploy, multiplayer]
 blocked_by: [ROAM-5]
 created: 2026-12-23T05:17:34Z
-updated: 2026-12-23T05:17:34Z
+updated: 2026-12-23T05:33:31Z
 ---
 
 ### Why
@@ -18,10 +18,12 @@ shell somewhere safe.
 
 ### Scope
 
-- A second container holding no credentials, added to the Pi as an SSH host machine.
-  With Work on it, the agents' tools, terminals and files run there.
-- Coding tools disabled on This device at Global, so no session gets a shell in the
-  server container. The demo place works on the sandbox machine.
+- A second container holding no credentials (with `sshd` and glibc/arch compatible
+  with Pi Roam's staged `pi-env` daemon), added to the Pi as an SSH host machine. With
+  Work on it, the agents' tools, terminals and files run there.
+- Disable both `pi.tools.coding` and `pi.terminals.tools` at Global (or remove agents'
+  Work on `This device` / disable `This device` at Global), so no session gets a shell
+  or terminal in the server container. The demo place works on the sandbox machine.
 - Add the sandbox to `deploy/compose.example.yaml` on a private network, with egress
   restricted to what demos need.
 - First establish the baseline: with coding tools on for This device, can an agent's
@@ -29,14 +31,16 @@ shell somewhere safe.
 
 ### Post-quantum transport
 
-Check which SSH key exchange Roam's client negotiates with the sandbox. If it cannot
-do a hybrid post-quantum exchange (`mlkem768x25519-sha256`), record that in
-`docs/deploy.md` and keep the link on a private container network only.
+`pi.ssh` spawns the container's system `ssh` binary (`plugins/ssh/master.ts`). Check
+which SSH key exchange it negotiates with the sandbox (OpenSSH 9.9+ in the ROAM-3
+image supports and defaults to `mlkem768x25519-sha256`). If it cannot do a hybrid
+post-quantum exchange, record that in `docs/deploy.md` and keep the link on a private
+container network only.
 
 ### References
 
 - Roam `plugins/ssh/README.md`, `plugins/environments/README.md`
-- Roam `plugins/tools/README.md` (Disable here)
+- Roam `plugins/tools/README.md` (Disable here), `plugins/terminals/README.md`
 
 ## Acceptance criteria
 
