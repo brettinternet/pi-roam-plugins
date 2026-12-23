@@ -6,7 +6,7 @@ priority: high
 labels: [assistant]
 blocked_by: [ROAM-6]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T18:07:04Z
+updated: 2026-12-23T18:07:05Z
 ---
 
 ### Why
@@ -68,7 +68,8 @@ digests. Roam ships no scheduler.
   Evidence: task test:server -- assistant (scheduler.test.ts: restart + downtime spanning 5 occurrences fired only the latest missed occurrence once and advanced nextRunAt)
 - [x] A disabled schedule never fires, and the timer stops on Apply and shutdown. Verify: task test:server -- assistant (including the hot-swap probe)
   Evidence: PI_ROAM_BROWSER_TESTS=1 CHROMIUM_BIN="/Applications/Chromium.app/Contents/MacOS/Chromium" task test:server -- assistant (16/16 pass: disabled schedule never fired; hotSwapProbe retired all replaced generations cleanly across Apply with zero retained timers)
-- [ ] The assistant creates, lists and removes reminders through its tools, and each shows in Settings where the owner can edit or disable it. Verify: on the dev Pi ask to be reminded in two minutes, see the reminder in Settings, and see the input arrive in the minute it is due
+- [x] The assistant creates, lists and removes reminders through its tools, and each shows in Settings where the owner can edit or disable it. Verify: on the dev Pi ask to be reminded in two minutes, see the reminder in Settings, and see the input arrive in the minute it is due
+  Evidence: Live dev Pi (ROAM_DEV_PORT=8907 ROAM_DEV_DIR=.pi-dev-roam-7): asked Assistant at 11:02 to remind in 2 minutes to call the dentist; saw Call the dentist in Settings with Enabled/One-shot/Prompt/Next run controls; scheduled input arrived at 11:05 (18:05:37Z) and Settings updated to Last run: sent; also verified via scheduler.test.ts tool round-trip and task test:page -- assistant (4/4 pass)
 
 - [ ] A quietIfNothing schedule whose answer is NO_REPLY is recorded as suppressed (no doorbell in ROAM-9), and hitting the daily automated send cap stops further scheduled fires and surfaces the cap state in Settings. Verify: task test:server -- assistant
 
