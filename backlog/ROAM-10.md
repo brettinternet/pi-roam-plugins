@@ -72,6 +72,8 @@ a migration and a test that opens the old store (`docs/data.md`).
 - [ ] The owner reads and edits the core notes on the page, and the next request carries the edit. Verify: task test:page -- memory, then on the dev Pi edit a note and ask the assistant what it says
 - [ ] Memory carries across sessions. Verify: on the dev Pi state a preference in one session, ask the assistant to remember it, start a new session and see the preference applied
 
+- [ ] Saved notes preserve provenance (user_stated, external_observed, inferred), superseded or forgotten notes are excluded from default search, and update_core updates a core note when permitted while refusing places where core edits are disabled. Verify: task test:server -- memory
+
 ## Definition of done
 
 - [ ] task ci passes on the final commit
