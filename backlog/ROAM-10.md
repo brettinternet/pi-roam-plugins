@@ -5,7 +5,7 @@ status: in-progress
 labels: [assistant]
 blocked_by: [ROAM-2]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T17:43:02Z
+updated: 2026-12-23T17:43:03Z
 ---
 
 ### Why
@@ -74,7 +74,8 @@ a migration and a test that opens the old store (`docs/data.md`).
   Evidence: mise exec -- task test:server -- memory passed (6/6): saved recall notes are indexed in derived FTS5 (memory-fts.sqlite) and authoritative Chord table (recall-notes), found by search, and returned whole by read (both via kindServer and agent code-mode tools).
 - [x] The owner reads and edits the core notes on the page, and the next request carries the edit. Verify: task test:page -- memory, then on the dev Pi edit a note and ask the assistant what it says
   Evidence: mise exec -- task test:page -- memory passed (1/1): owner reads/edits core notes and settings, Viewer is read-only, revoked Read hides view. Live dev Pi (ROAM_DEV_PORT=8910 ROAM_DEV_DIR=.pi-dev-roam-10) verified: created Memory in Global, edited Profile to 'My code name is Cobalt Falcon.', saved, opened a session, asked for code name, and assistant replied 'Cobalt Falcon'.
-- [ ] Memory carries across sessions. Verify: on the dev Pi state a preference in one session, ask the assistant to remember it, start a new session and see the preference applied
+- [x] Memory carries across sessions. Verify: on the dev Pi state a preference in one session, ask the assistant to remember it, start a new session and see the preference applied
+  Evidence: Live dev Pi (ROAM_DEV_PORT=8910 ROAM_DEV_DIR=.pi-dev-roam-10) verified: in Session 1 asked assistant to remember preference '[METRIC]' prefix and Celsius temperatures (assistant ran memory tool and saved), started brand-new Session 2, asked 'What is a comfortable room temperature?', and assistant replied '[METRIC] A comfortable room temperature is generally around 20–22 °C...'.
 
 - [ ] Saved notes preserve provenance (user_stated, external_observed, inferred), superseded or forgotten notes are excluded from default search, and update_core updates a core note when permitted while refusing places where core edits are disabled. Verify: task test:server -- memory
 
