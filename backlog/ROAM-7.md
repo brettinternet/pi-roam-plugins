@@ -83,7 +83,8 @@ digests. Roam ships no scheduler.
   Evidence: All 4 existing ROAM-6 server tests and 2 existing page tests kept intact and passing; added 12 server tests (including hotSwapProbe) and 2 page tests
 - [x] User-visible behavior changes are reflected in README.md or docs/ in the same change
   Evidence: Updated plugins/assistant/README.md in commit c5988c2 documenting Schedule/Scheduler things, Settings UI, quietIfNothing NO_REPLY suppression, daily cap, agent tools, and Scheduler server API
-- [ ] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
+- [x] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
+  Evidence: task security (betterleaks git) scanned ~324KB with no leaks found; no private hostnames, domains, or tokens committed
 
 ## Notes
 
