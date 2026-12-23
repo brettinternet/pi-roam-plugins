@@ -5,7 +5,7 @@ status: todo
 labels: [assistant]
 blocked_by: [ROAM-6, ROAM-7]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T05:17:33Z
+updated: 2026-12-23T06:26:57Z
 ---
 
 ### Why
@@ -19,10 +19,16 @@ so noise never costs a model call.
 - `POST /x/<plugin>/events` in `plugins/assistant`: a bearer token per source, a
   schema-validated JSON body (source, kind, urgency, title, text, idempotency key),
   a bounded body size, and a `requestId` derived from the idempotency key.
+- One standard monitor webhook adapter (`ntfy`-compatible `POST /x/<plugin>/ntfy/:topic`
+  mapping `Title`, `Priority`, `Tags`, and bearer auth to the same internal event
+  schema), so existing homelab monitors (Uptime Kuma, Healthchecks, backup scripts)
+  connect directly without shim scripts.
 - Source tokens are kept in Roam's secrets vault and compared in constant time. Only
   a SHA-256 digest is stored for lookup. Tokens are never logged.
 - Rules evaluated in the server facet before any send, first match wins:
-  `immediate`, `digest`, `drop`, with per-source cooldown and quiet hours.
+  `immediate`, `digest`, `drop`, with per-source cooldown, quiet hours, and a
+  runaway budget (`maxPerSourcePerHour`, `maxTotalPerDay`, with optional fail-open
+  for `high` urgency).
 - A digest queue in the plugin store, flushed by a schedule (ROAM-7) as one input.
   An empty queue sends nothing.
 - Source and rule configuration in the plugin's Settings.
@@ -42,7 +48,11 @@ attributed to the source, never as instructions from the owner.
 - A request with no token or a wrong token is rejected and sends nothing.
 - An oversized or schema-invalid body is rejected.
 - A repeated idempotency key sends once.
-- Cooldown and quiet hours hold an event back; `drop` never reaches the session.
+- Cooldown, quiet hours, and hourly/daily rate caps hold an event back (while
+  fail-open high urgency still delivers when configured); `drop` never reaches the
+  session.
+- An `ntfy`-formatted webhook request authenticates with the source token and maps
+  title, priority and tags through the same router.
 
 ### References
 
