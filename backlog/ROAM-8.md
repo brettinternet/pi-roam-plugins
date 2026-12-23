@@ -84,7 +84,8 @@ attributed to the source, never as instructions from the owner.
 - [ ] task ci passes on the final commit
 - [x] Every checked acceptance criterion has evidence naming the verification command and its result
   Evidence: All 8 acceptance criteria checked with exact verification commands and observed results on commit 50b4402.
-- [ ] No test was deleted, skipped, or weakened
+- [x] No test was deleted, skipped, or weakened
+  Evidence: No existing tests were deleted, skipped, or weakened; added 6 server tests (21 pass) and 2 page tests (6 pass).
 - [ ] User-visible behavior changes are reflected in README.md or docs/ in the same change
 - [ ] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
 
