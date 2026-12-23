@@ -6,7 +6,7 @@ priority: high
 labels: [deploy, needs-human]
 blocked_by: [ROAM-3, ROAM-4]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T08:05:08Z
+updated: 2026-12-23T08:12:46Z
 ---
 
 ### Why
@@ -67,7 +67,8 @@ the private homelab repository.
 
 ## Definition of done
 
-- [ ] task ci passes on the final commit
+- [x] task ci passes on the final commit
+  Evidence: mise exec -- task ci exited 0 on merged main commit f72b2dd (security: 0 leaks, check:code: 9 files, check:scripts, check:format, test:tooling 4/4 passed).
 - [x] Every checked acceptance criterion has evidence naming the verification command and its result
   Evidence: ACs 1-5 each record the verification command and observed output; AC 6 remains unchecked as the Human homelab/cellular check
 - [x] No test was deleted, skipped, or weakened
