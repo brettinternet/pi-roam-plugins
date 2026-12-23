@@ -5,7 +5,7 @@ status: todo
 labels: [deploy]
 blocked_by: [ROAM-3]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T05:33:27Z
+updated: 2026-12-23T06:26:55Z
 ---
 
 ### Why
@@ -20,10 +20,10 @@ environment).
 
 - `deploy/config/pi.json` example: `port`, the `plugins` section (`sources` naming
   this repository, `off` containing `pi.radius` so Radius remote access/sync/models
-  stay off), and `kinds` defaults/locks as needed. Note `pi.json` has no `host`
-  field (`schemas/pi-roam.schema.json`), and `pi.backup` is base-locked always-on
-  ("backups need it") so it cannot be placed in `plugins.off` (leave its target unset
-  or set a local folder target).
+  stay off), and `kinds` defaults/locks: configure `kinds["pi.backup.backup"]` with a
+  local `folder` target on `This device` pointing at a mounted backup volume so backups
+  work without Radius (`pi.backup` is base-locked always-on; `pi.json` has no `host`
+  field).
 - How this repository's plugins reach the container: a pinned git source or a
   bind-mounted folder source. Pick one and record why. A git source installs at start
   and needs the network on first start; a folder source needs `node_modules` installed
@@ -33,13 +33,15 @@ environment).
   which runs with the server's environment. Do not rely on `"$NAME"` in a headless
   container: `pi.shell-env` spawns a login shell with a minimal environment and ignores
   variables exported to the container process.
-- `pi-roam config check` as the validation step.
+- `pi-roam config check` as the validation step, plus a `pi-roam restore --from` drill
+  into a fresh data volume documented in `docs/deploy.md`.
 
 ### Constraints
 
 - Tracked examples use placeholders only (`roam.example.com`, `/run/secrets/provider_api_key`).
 - Roam never writes to the config folder; mount it read-only (with owner/root permissions
   and no group/other write bits).
+- Backup folder must live outside Pi's own data directory (`plugins/backup/README.md`).
 
 ### References
 
@@ -47,7 +49,7 @@ environment).
 - Roam `docs/writing-plugins.md` step 5, `schemas/pi-roam.schema.json`
 - Roam `plugins/providers/README.md` (`models.json`, key forms)
 - Roam `plugins/shell-env/README.md` (why `"$NAME"` does not read container env)
-- Roam `plugins/radius/README.md`, `plugins/backup/README.md`
+- Roam `plugins/radius/README.md`, `plugins/backup/README.md` (local `folder` target, `pi-roam restore --from`)
 
 ## Acceptance criteria
 
