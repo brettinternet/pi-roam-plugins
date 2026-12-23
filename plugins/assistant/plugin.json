@@ -1,0 +1,7 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "brettinternet.assistant",
+	"version": "0.1.0",
+	"title": "Assistant",
+	"description": "Private personal assistant session with a persona and no shell."
+}

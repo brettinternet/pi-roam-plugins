@@ -1,0 +1,7 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "test.assistant-probe",
+	"version": "0.1.0",
+	"title": "Assistant Test Probe",
+	"description": "Test-only worker probe capturing installed tool names and rendered prompt sections."
+}

@@ -6,9 +6,9 @@ together, installed as a repository, or published individually to npm.
 
 ## Plugins
 
-| Plugin       | What it does                                                  |
-| ------------ | ------------------------------------------------------------- |
-| _(none yet)_ | Run `task plugin:new -- <name>` to scaffold the first plugin. |
+| Plugin      | What it does                                                                      |
+| ----------- | --------------------------------------------------------------------------------- |
+| `assistant` | Seeds a private personal Assistant place and session with a persona and no shell. |
 
 ## Quick start
 
