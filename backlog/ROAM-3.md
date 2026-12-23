@@ -74,4 +74,5 @@ documented installer downloads from `dl.earendil.com`; the npm package
   Evidence: No tests deleted, skipped, or weakened; mise exec -- task test passed (4/4 tooling tests).
 - [x] User-visible behavior changes are reflected in README.md or docs/ in the same change
   Evidence: Documented in docs/deploy.md and linked from README.md in commit cd246a7.
-- [ ] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
+- [x] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
+  Evidence: task security (betterleaks) found no leaks; docs/deploy.md uses only placeholder roam.example.com and unknown.example.com.
