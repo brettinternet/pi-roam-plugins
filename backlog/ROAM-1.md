@@ -50,7 +50,7 @@ Sign a model provider in on the dev Pi's Home first run. Later items need a mode
 - [x] task roam:stop stops the server and leaves no pi-roam process. Verify: task roam:stop && task roam:status reports not running
   Evidence: Live in worktree on 1948c03: task roam:stop exited 0 (stopped); task roam:status exited 1 (not running); pgrep -fl roam-1-local-dev-pi/.pi-dev found no pi-roam process.
 - [x] README documents the dev loop and .pi-dev/ is gitignored. Verify: git check-ignore .pi-dev
-  Evidence: git check-ignore .pi-dev exited 0 and printed '.pi-dev' on commit 5ce3497; README.md documents Local dev Pi loop.
+  Evidence: On 1948c03: git check-ignore .env .env.local .env.prod.local .pi-dev ..pi-dev.secrets-key-test/ exited 0; README.md documents Local dev Pi loop and .env.local provider wiring.
 
 - [ ] A model provider is configured on the dev Pi (via .env.local -> .pi-dev/models.json or Home sign-in) and a new session answers a message. Verify: start dev Pi with .env.local, open a new session, and observe a real reply
 
