@@ -22,6 +22,7 @@ AGENTS.local.md
 # Logs and scratch files
 *.log
 *.tmp-*
+deploy/secrets/
 
 # System
 .DS_Store
