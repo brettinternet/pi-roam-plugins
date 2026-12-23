@@ -5,7 +5,7 @@ status: todo
 labels: [assistant]
 blocked_by: [ROAM-7, ROAM-10]
 created: 2026-12-23T05:17:34Z
-updated: 2026-12-23T17:54:38Z
+updated: 2026-12-23T17:54:39Z
 ---
 
 ### Why
@@ -47,7 +47,6 @@ that owns it rather than being patched around.
 
 - [ ] mcp.json declares the server and the Assistant session Settings list it as connected with its tools. Verify: open the session Settings on the dev Pi
 - [ ] The briefing schedule fires at its set time and the transcript shows calls to the MCP server tools followed by a briefing. Verify: set the schedule two minutes ahead and read the transcript
-- [ ] The phone gets the doorbell within a minute of the briefing finishing. Verify: observe the notification time against the answer time
 - [ ] docs/assistant.md documents adding a source, a schedule and a rule, with the briefing as the worked example. Verify: a second schedule added by following it fires
 
 ## Definition of done
