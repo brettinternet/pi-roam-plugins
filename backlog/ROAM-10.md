@@ -5,7 +5,7 @@ status: in-progress
 labels: [assistant]
 blocked_by: [ROAM-2]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T17:43:03Z
+updated: 2026-12-23T17:43:04Z
 ---
 
 ### Why
@@ -85,7 +85,8 @@ a migration and a test that opens the old store (`docs/data.md`).
 - [ ] task ci passes on the final commit
 - [x] Every checked acceptance criterion has evidence naming the verification command and its result
   Evidence: All 6 acceptance criteria checked with exact commands and observed results on commit e8a8ee2.
-- [ ] No test was deleted, skipped, or weakened
+- [x] No test was deleted, skipped, or weakened
+  Evidence: No existing tests were deleted, skipped, or weakened; added plugins/memory/test/server.test.ts (6 tests) and plugins/memory/test/memory-view.test.tsx (1 test), all passing alongside task test:tooling (6/6).
 - [ ] User-visible behavior changes are reflected in README.md or docs/ in the same change
 - [ ] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
 
