@@ -1,12 +1,11 @@
 ---
 id: ROAM-9
 title: Notify my phone when a proactive run finishes
-status: todo
-priority: high
+status: draft
 labels: [assistant, needs-human]
 blocked_by: [ROAM-6]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T16:48:42Z
+updated: 2026-12-23T17:54:38Z
 ---
 
 ### Why
