@@ -6,7 +6,7 @@ priority: high
 labels: [assistant]
 blocked_by: [ROAM-2]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T17:39:48Z
+updated: 2026-12-23T17:39:49Z
 ---
 
 ### Why
@@ -72,7 +72,8 @@ Schedules, ingest, delivery and memory (ROAM-7 through ROAM-10).
 - [ ] task ci passes on the final commit
 - [x] Every checked acceptance criterion has evidence naming the verification command and its result
   Evidence: All 6 acceptance criteria have recorded commands and observed results on commit 168bf09.
-- [ ] No test was deleted, skipped, or weakened
+- [x] No test was deleted, skipped, or weakened
+  Evidence: No existing test was deleted, skipped, or weakened; added 4 server tests and 2 page stand-in tests for plugins/assistant.
 - [ ] User-visible behavior changes are reflected in README.md or docs/ in the same change
 - [ ] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
 
