@@ -6,7 +6,7 @@ priority: high
 labels: [assistant]
 blocked_by: [ROAM-2]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T05:17:33Z
+updated: 2026-12-23T05:33:28Z
 ---
 
 ### Why
@@ -22,7 +22,11 @@ the personal assistant, with a persona and without a shell.
 - A persona text (owner-editable in Settings) rendered as a prompt section in that
   session only. The text must change only when its content does, so the provider's
   prompt cache holds.
-- Coding tools (read, write, edit, bash, terminals) disabled at the Assistant place.
+- Disable both coding tools (`pi.tools.coding`: read, write, edit, bash) and terminal
+  tools (`pi.terminals.tools`) at the Assistant place (or disable `This device` there).
+  Keep the Private session's default `replies`-only `pi.agent-to-agent` inbox (or
+  disable `pi.agent-to-agent.messages` at the Assistant place) so other sessions cannot
+  unsolicitedly message it.
 - One internal server function that the later items call to put an input in front of
   the assistant: a thin wrapper over `SessionControl.send` with the plugin as author,
   a caller-supplied `requestId` for dedupe, and the plugin's own entry kind so the
@@ -30,8 +34,9 @@ the personal assistant, with a persona and without a shell.
 
 ### Depends on findings
 
-ROAM-2 questions 1 and 6 decide the details. If the built-in identity section cannot
-be switched off per place, record what the persona can and cannot override.
+ROAM-2 questions 1 and 6 decide the details. `pi.docs` installs its `identity` section
+globally via `HarnessPlugins` (`plugins/docs/worker.ts`) and cannot be switched off
+per place, so record what the persona prompt section can and cannot override beside it.
 
 ### Out of scope
 
@@ -43,6 +48,8 @@ Schedules, ingest, delivery and memory (ROAM-7 through ROAM-10).
   workspace and things in it from server code", "I want to make a session and send it
   an input", "I want to put text in the agent's prompt"
 - Roam `docs/harness.md` ("Prompt sections", "Agent tools: every tool set switchable")
+- Roam `plugins/tools/README.md`, `plugins/terminals/README.md`, `plugins/prompt/README.md`,
+  `plugins/agent-to-agent/README.md`
 
 ## Acceptance criteria
 
