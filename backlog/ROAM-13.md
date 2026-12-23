@@ -5,7 +5,7 @@ status: todo
 labels: [multiplayer]
 blocked_by: [ROAM-5]
 created: 2026-12-23T05:17:34Z
-updated: 2026-12-23T05:17:34Z
+updated: 2026-12-23T05:33:31Z
 ---
 
 ### Why
@@ -33,14 +33,16 @@ shared sessions, the canvas, live documents and widgets.
 
 Before inviting anyone: a guest with Send in a session can drive that session's agent
 with the agent's own grants. Confirm what the demo place's agents can reach (which
-machine, which tools) and keep the shell off or on the sandbox machine (ROAM-14).
+machine, which tools) and keep the shell off or on the sandbox machine (ROAM-14). Also
+override or disable `pi.agent-to-agent.messages` at the demo place so a guest cannot
+message other non-Private sessions in Pi's default Global agent network.
 
 ### References
 
 - Roam `plugins/sign-in/README.md`, `plugins/things/README.md` (invites, Share)
 - Roam `plugins/canvas/README.md`, `plugins/markdown-documents/README.md`,
   `plugins/html-widgets/README.md`, `docs/sessions.md` ("Chat mode")
-- Roam `plugins/agent-to-agent/README.md` (what session access grants)
+- Roam `plugins/agent-to-agent/README.md` (what session access grants, agent networks)
 
 ## Acceptance criteria
 
