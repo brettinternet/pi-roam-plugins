@@ -57,7 +57,8 @@ Sign a model provider in on the dev Pi's Home first run. Later items need a mode
 
 ## Definition of done
 
-- [ ] task ci passes on the final commit
+- [x] task ci passes on the final commit
+  Evidence: mise exec -- task ci exited 0 on merged main commit 2a3b3bb (security: 0 leaks, check:code: 10 files, check:scripts, check:format, test:tooling 6/6 passed).
 - [x] Every checked acceptance criterion has evidence naming the verification command and its result
   Evidence: ACs 1-5 each record the exact verification command and observed result on commit 1948c03; AC 6 is intentionally left unchecked for supervisor live provider reply on main.
 - [x] No test was deleted, skipped, or weakened
