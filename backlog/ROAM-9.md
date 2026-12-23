@@ -86,3 +86,5 @@ Build one. Do not add a notifier abstraction until a second one is actually want
 ## Notes
 
 ROAM-2 findings (docs/findings.md): (Q1) Workspace.activity is a Followed member — call await ws.activity.watch(root) before reading answeredAt, wait for busy===0 && answeredAt>before, then read SessionControl.answer for NO_REPLY suppression. (Q7) Plain fetch() from server facets reaches external HTTPS endpoints with no policy blocking it. (Q8) Server code IS admitted to SessionPresence (non-person holds ignored in count/first), so suppress the doorbell when the owner is present; proactive answers never appear in Inbox and never show unread before the first visit, confirming the external deep-link doorbell is essential.
+
+Deferred as optional (status=draft): revisit later once we decide between an external doorbell or a future native Pi Roam notification surface.
