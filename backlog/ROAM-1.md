@@ -62,6 +62,6 @@ Sign a model provider in on the dev Pi's Home first run. Later items need a mode
 - [x] No test was deleted, skipped, or weakened
   Evidence: mise exec -- task test:tooling exited 0 with 6/6 tests passing on 1948c03 (added .env.local -> models.json test; no test deleted, skipped, or weakened).
 - [x] User-visible behavior changes are reflected in README.md or docs/ in the same change
-  Evidence: README.md updated in commit 5ce3497 with Local dev Pi section documenting roam:start, roam:status, roam:login, roam:apply, roam:stop, .pi-dev/, and port 8899.
+  Evidence: README.md updated on 1948c03 with .env.local (OPENROUTER_API_KEY/ANTHROPIC_API_KEY/OPENAI_API_KEY) -> .pi-dev/models.json (!printenv) alongside Home sign-in.
 - [x] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
   Evidence: mise exec -- task security (betterleaks git) exited 0 with 0 leaks found on commit 5ce3497.
