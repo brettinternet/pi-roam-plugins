@@ -1,0 +1,4 @@
+# Only package.json and bun.lock are needed to pin and verify @earendil-works/pi-roam.
+*
+!package.json
+!bun.lock
