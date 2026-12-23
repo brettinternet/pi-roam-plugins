@@ -11,7 +11,8 @@ updated: 2026-12-23T17:54:39Z
 ### Why
 
 This is the end-to-end proof that the pieces compose: a scheduled run pulls from a
-real source through MCP, uses memory, and reaches my phone.
+real source through MCP, uses memory, and delivers a briefing into the Assistant
+session.
 
 ### Scope
 
@@ -20,7 +21,8 @@ real source through MCP, uses memory, and reaches my phone.
   plugin, declared in `mcp.json`.
 - A "Morning briefing" schedule (ROAM-7) whose prompt tells the assistant to gather
   from that server's tools and write a short briefing.
-- The doorbell (ROAM-9) fires when it is ready.
+- Optional phone doorbell (ROAM-9, deferred) is out of scope for now and can be wired
+  in later without changing the briefing schedule.
 - `docs/assistant.md`: how to add a source, a schedule and a rule, with this briefing
   as the worked example.
 
