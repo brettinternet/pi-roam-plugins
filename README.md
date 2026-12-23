@@ -58,9 +58,10 @@ pi-roam plugin install npm:@brettinternet/pi-roam-<name>
 
 ## Deploy
 
-Build and run a hardened headless Pi Roam container image with `deploy/Dockerfile`. See
-[docs/deploy.md](docs/deploy.md) for the install route, hardening flags, `--read-only` mounts,
-and healthcheck.
+Build and run a hardened headless Pi Roam container image with `deploy/Dockerfile` and
+reproducible file-based configuration in `deploy/config/`. See [docs/deploy.md](docs/deploy.md)
+for the install route, hardening flags, `--read-only` mounts, plugin rollout, model provider
+secrets, backup/restore drill, and healthcheck.
 
 ## Fast feedback & checks
 
