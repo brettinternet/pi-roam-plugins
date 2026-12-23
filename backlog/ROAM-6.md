@@ -64,7 +64,8 @@ Schedules, ingest, delivery and memory (ROAM-7 through ROAM-10).
   Evidence: mise exec -- task test:server -- assistant (pass 4/4): second principal Bob (even with Viewer on Pi) cannot see Assistant place in Pi children and is refused Workspace, InstructionsKind (persona), and AgentConversation (transcript).
 - [x] The send function places an input authored by the plugin, drawn with the plugin entry kind, and a repeated requestId places it once. Verify: task test:server -- assistant and task test:page -- assistant
   Evidence: mise exec -- task test:server -- assistant (4/4 pass) and mise exec -- task test:page -- assistant (2/2 pass): Assistant.send places plugin-authored input with AssistantInput.kind, repeated requestId places it once, and web entryRenderer renders AssistantInput with source badge and fallback tag.
-- [ ] On the dev Pi, editing the persona in Settings changes how the next answer reads. Verify: set the persona to answer only in haiku, send a message, observe a haiku
+- [x] On the dev Pi, editing the persona in Settings changes how the next answer reads. Verify: set the persona to answer only in haiku, send a message, observe a haiku
+  Evidence: Live dev Pi on ROAM_DEV_PORT=8906 ROAM_DEV_DIR=.pi-dev-roam-6 via playwright-cli: edited Persona in Assistant Settings to answer only in a 5-7-5 haiku, sent 'What is the ocean?' on GPT-4o mini (OpenAI), observed haiku reply: 'Vast and deep it flows, / Waves whisper tales from afar, / Life in blue embrace.'; dev Pi stopped and temp dirs trashed.
 
 ## Definition of done
 
