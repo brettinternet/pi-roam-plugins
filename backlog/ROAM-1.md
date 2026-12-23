@@ -5,7 +5,7 @@ status: in-progress
 priority: high
 labels: [dev]
 created: 2026-12-23T05:13:44Z
-updated: 2026-12-23T16:27:49Z
+updated: 2026-12-23T16:27:50Z
 ---
 
 ### Why
@@ -57,7 +57,8 @@ Sign a model provider in on the dev Pi's Home first run. Later items need a mode
 ## Definition of done
 
 - [ ] task ci passes on the final commit
-- [ ] Every checked acceptance criterion has evidence naming the verification command and its result
+- [x] Every checked acceptance criterion has evidence naming the verification command and its result
+  Evidence: ACs 1-5 each record the exact verification command and observed result on commit 1948c03; AC 6 is intentionally left unchecked for supervisor live provider reply on main.
 - [x] No test was deleted, skipped, or weakened
   Evidence: mise exec -- task test:tooling exited 0 with 5/5 tests passing (added dev-pi e2e suite; no tests deleted, skipped, or weakened).
 - [x] User-visible behavior changes are reflected in README.md or docs/ in the same change
