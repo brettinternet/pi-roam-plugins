@@ -5,7 +5,7 @@ status: in-progress
 labels: [assistant]
 blocked_by: [ROAM-6, ROAM-7]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T18:31:42Z
+updated: 2026-12-23T18:36:18Z
 ---
 
 ### Why
@@ -81,7 +81,8 @@ attributed to the source, never as instructions from the owner.
 
 ## Definition of done
 
-- [ ] task ci passes on the final commit
+- [x] task ci passes on the final commit
+  Evidence: mise exec -- task ci exited 0 on main @ e99ce8f: security 0 leaks, check:code 50 files clean + no findings, check:scripts/format clean, test:server 27 pass (1 browser-gated), test:page 7/7, test:tooling 6/6; independent verifier Verify: PASS @ 50b4402.
 - [x] Every checked acceptance criterion has evidence naming the verification command and its result
   Evidence: All 8 acceptance criteria checked with exact verification commands and observed results on commit 50b4402.
 - [x] No test was deleted, skipped, or weakened
