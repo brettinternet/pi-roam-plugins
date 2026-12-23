@@ -47,7 +47,8 @@ Sign a model provider in on the dev Pi's Home first run. Later items need a mode
   Evidence: Live in worktree on 1948c03: node_modules/.bin/pi-roam plugin sources --dir .pi-dev --json exited 0 and listed dir:~/dev/me/pi-roam-plugins/.worktrees/roam-1-local-dev-pi/plugins/devcheck in state ready.
 - [x] An edit to a plugin under plugins/ shows as pending and task roam:apply loads it without a restart. Verify: scaffold a sample plugin, edit its view text, task roam:apply, reload the page and observe the new text
   Evidence: Live in worktree on 1948c03: edited plugins/devcheck/messages.ts; pi-roam plugin list --dir .pi-dev showed changed; task roam:apply exited 0 (server/web reloaded, applied); task roam:status kept pid 83546 unchanged.
-- [ ] task roam:stop stops the server and leaves no pi-roam process. Verify: task roam:stop && task roam:status reports not running
+- [x] task roam:stop stops the server and leaves no pi-roam process. Verify: task roam:stop && task roam:status reports not running
+  Evidence: Live in worktree on 1948c03: task roam:stop exited 0 (stopped); task roam:status exited 1 (not running); pgrep -fl roam-1-local-dev-pi/.pi-dev found no pi-roam process.
 - [x] README documents the dev loop and .pi-dev/ is gitignored. Verify: git check-ignore .pi-dev
   Evidence: git check-ignore .pi-dev exited 0 and printed '.pi-dev' on commit 5ce3497; README.md documents Local dev Pi loop.
 
