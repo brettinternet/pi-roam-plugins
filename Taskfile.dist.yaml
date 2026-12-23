@@ -1,0 +1,95 @@
+---
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+version: "3"
+
+tasks:
+  default:
+    silent: true
+    cmd: task -l
+
+  init:
+    desc: Install pinned tools, dependencies, and Git hooks
+    aliases: [setup]
+    cmds:
+      - mise trust -q
+      - mise install -q
+      - mise exec bun -- bun install --ignore-scripts
+      - mise exec lefthook -- lefthook install
+
+  setup:worktree:
+    desc: Prepare a linked worktree checkout (dependencies and Git hooks)
+    cmds:
+      - mise exec bun -- bun install --ignore-scripts
+      - mise exec lefthook -- lefthook install
+
+  check:staged:
+    desc: Run fast pre-commit checks scoped to staged files
+    aliases: [check-staged]
+    cmd: mise exec lefthook -- lefthook run pre-commit
+
+  check:code:
+    desc: Run TypeScript, Biome, and pi-roam plugin checks
+    cmd: mise exec node -- node --disable-warning=ExperimentalWarning scripts/run-plugins.ts check
+
+  check:scripts:
+    desc: Lint shell scripts with ShellCheck
+    cmd: mise exec shellcheck -- shellcheck scripts/*.sh scripts/check-commit-message
+
+  check:format:
+    desc: Check YAML and Markdown formatting with Prettier
+    cmd: mise exec prettier -- prettier --check .
+
+  check:
+    desc: Run all static checks (code, shell scripts, formatting)
+    cmds:
+      - task: check:code
+      - task: check:scripts
+      - task: check:format
+
+  fix:
+    desc: Auto-format and apply safe lint fixes across the repository
+    cmds:
+      - ./node_modules/.bin/biome check --write .
+      - mise exec prettier -- prettier --write .
+
+  security:
+    desc: Scan Git history for leaked secrets
+    cmd: mise exec betterleaks -- betterleaks git --redact --verbose --no-banner
+
+  test:server:
+    desc: Run plugin server tests (pass `-- <plugin>` to target one plugin)
+    cmd: >-
+      mise exec node -- node --disable-warning=ExperimentalWarning
+      scripts/run-plugins.ts test:server {{.CLI_ARGS}}
+
+  test:page:
+    desc: Run plugin page stand-in tests (pass `-- <plugin>` to target one plugin)
+    cmd: >-
+      mise exec node -- node --disable-warning=ExperimentalWarning
+      scripts/run-plugins.ts test:page {{.CLI_ARGS}}
+
+  test:tooling:
+    desc: Run repository tooling and scaffold verification tests
+    cmd: >-
+      mise exec node -- node --disable-warning=ExperimentalWarning
+      scripts/run-plugins.ts test:tooling
+
+  test:
+    desc: Run all plugin and tooling tests
+    cmds:
+      - task: test:server
+      - task: test:page
+      - task: test:tooling
+
+  plugin:new:
+    desc: Scaffold a new Pi Roam plugin under plugins/<name>/
+    cmd: >-
+      mise exec node -- node --disable-warning=ExperimentalWarning
+      scripts/new-plugin.ts {{.CLI_ARGS}}
+
+  ci:
+    desc: Full local and CI gate (security, static checks, and tests)
+    cmds:
+      - task: security
+      - task: check
+      - task: test
