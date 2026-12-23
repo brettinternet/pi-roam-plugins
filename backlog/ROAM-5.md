@@ -6,7 +6,7 @@ priority: high
 labels: [deploy]
 blocked_by: [ROAM-3, ROAM-4]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T08:04:51Z
+updated: 2026-12-23T08:04:52Z
 ---
 
 ### Why
@@ -59,7 +59,8 @@ the private homelab repository.
   Evidence: docker compose -p roam5test -f deploy/compose.example.yaml ps showed empty PORTS for roam5test-pi-roam-1 (docker port roam5test-pi-roam-1 returned empty), proxy published only 80 and 443, and curl -sS --max-time 2 http://127.0.0.1:8798/ failed with curl: (7) Couldn't connect to server
 - [x] TLS at the proxy negotiates a hybrid post-quantum key exchange, or docs/deploy.md states plainly that the chosen proxy cannot. Verify: openssl s_client -connect NAME:443 -groups X25519MLKEM768 completes the handshake
   Evidence: openssl s_client -connect roam.localhost:18443 -groups X25519MLKEM768 </dev/null completed TLSv1.3 handshake against caddy:2-alpine (v2.11.7 / Go 1.26.8) with 'Negotiated TLS1.3 group: X25519MLKEM768' and 'Cipher is TLS_AES_128_GCM_SHA256'
-- [ ] The public address persists across restarts: after adding the host name in Public address and restarting, the page still loads at the name and invite links open there. Verify: docker compose restart, reload, and copy an invite link
+- [x] The public address persists across restarts: after adding the host name in Public address and restarting, the page still loads at the name and invite links open there. Verify: docker compose restart, reload, and copy an invite link
+  Evidence: After adding roam.localhost:18443 in Settings -> Public address, docker compose -p roam5test -f deploy/compose.example.yaml restart restarted both proxy and pi-roam cleanly (healthy), reloading https://roam.localhost:18443/ reconnected wss://roam.localhost:18443/chord (101), and Settings -> Share by link -> Create link generated https://roam.localhost:18443/_pi-roam/invite/#...
 - [ ] Nothing goes through Radius. Verify: pi-roam plugin list shows pi.radius off (or the Radius connection in Settings shows signed out with remote access off) and the server log shows no request to radius.pi.dev during a session
 - [ ] Human: deploy to the homelab at the real domain from the private homelab repository, sign in on the phone via Sign in another device (device link or QR code), install the page to the Home Screen, and open a session off the home network. Expected: the session streams an answer on cellular
 
