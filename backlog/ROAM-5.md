@@ -1,12 +1,12 @@
 ---
 id: ROAM-5
 title: Serve the Pi at my own domain from the homelab without Radius
-status: todo
+status: in-progress
 priority: high
 labels: [deploy]
 blocked_by: [ROAM-3, ROAM-4]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T05:33:28Z
+updated: 2026-12-23T07:51:20Z
 ---
 
 ### Why
