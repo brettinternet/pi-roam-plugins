@@ -5,7 +5,7 @@ status: todo
 labels: [assistant]
 blocked_by: [ROAM-6, ROAM-7]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T06:26:57Z
+updated: 2026-12-23T16:48:42Z
 ---
 
 ### Why
@@ -78,3 +78,7 @@ attributed to the source, never as instructions from the owner.
 - [ ] No test was deleted, skipped, or weakened
 - [ ] User-visible behavior changes are reflected in README.md or docs/ in the same change
 - [ ] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
+
+## Notes
+
+ROAM-2 findings (docs/findings.md): (Q2) Confirmed third-party public:true routes under /x/<plugin>/ bypass Roam sign-in while still enforcing Chord Host admission (403 on unallowed Host), and request.json(limit) enforces body size limits (413/400). Build webhook ingress directly; no polling fallback needed. (Q3) Silent display-only entries are also possible via a worker remote using SessionHarness.durable if ever needed, though proactive event turns should use SessionControl.send.
