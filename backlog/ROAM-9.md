@@ -6,7 +6,7 @@ priority: high
 labels: [assistant, needs-human]
 blocked_by: [ROAM-6]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T05:33:29Z
+updated: 2026-12-23T06:27:48Z
 ---
 
 ### Why
@@ -22,6 +22,8 @@ notification, and its service worker is base-owned with no plugin extension poin
   `SessionWorkspace` facts `run`/`answeredAt` or `AgentKind`), then read the final
   answer (`SessionControl.answer`) and notify the owner through one outbound HTTPS
   notifier.
+- Suppress the doorbell when the final answer is exact `NO_REPLY` (for quiet checks
+  and schedules with nothing actionable to report).
 - Default payload is content-free: a short fixed line plus a deep link to the
   Assistant session at the Pi's public address (from the server `PublicAddresses`
   registry). Including the answer text is an explicit opt-in setting.
@@ -37,12 +39,15 @@ notification, and its service worker is base-owned with no plugin extension poin
 
 Which notifier. Options:
 
-1. **Telegram bot** (recommended to start): already proven as the doorbell for the
-   existing agent, one HTTPS call, no new infrastructure. Message content transits a
-   third party, which is why the default payload is content-free.
+1. **Pushover** (recommended if already in use via Tell): one HTTPS POST, native iOS
+   push with priority/quiet-hours support, no new infrastructure, already used by
+   `../agent/` via Tell while Telegram is off. Content transits Pushover, which is why
+   the default payload is content-free.
 2. **Self-hosted ntfy**: fits "self-host everything". Instant delivery on iOS still
    relies on an upstream relay for the wake-up.
-3. **`tell`**: reuses existing escalation, but needs the CLI inside the container.
+3. **Telegram bot**: one HTTPS call, no new infrastructure, already proven as a
+   fallback channel.
+4. **`tell`**: reuses existing escalation, but needs the CLI inside the container.
 
 Build one. Do not add a notifier abstraction until a second one is actually wanted.
 
@@ -50,6 +55,8 @@ Build one. Do not add a notifier abstraction until a second one is actually want
 
 - The content-free default never contains answer text. Failure caught: private
   content leaking to a third party after a refactor.
+- A `NO_REPLY` answer triggers no notification. Failure caught: quiet scheduled checks
+  spamming the phone.
 - A failing notifier does not fail or delay the run.
 
 ### References
@@ -59,13 +66,15 @@ Build one. Do not add a notifier abstraction until a second one is actually want
 
 ## Acceptance criteria
 
-- [ ] Human: choose the notifier (Telegram bot recommended; self-hosted ntfy and tell are the alternatives in the description) and record the choice as this entry's evidence. Implementation starts after this is checked
+- [ ] Human: choose the notifier (Pushover, self-hosted ntfy, Telegram bot, or tell — options in description) and record the choice as this entry's evidence. Implementation starts after this is checked
 - [ ] When a run started by the send function finishes, exactly one notification goes out carrying a fixed line and a deep link to the Assistant session at the public address. Verify: task test:server -- assistant (against a local fake notifier endpoint)
 - [ ] The default payload contains no answer text, and the opt-in setting adds it. Verify: task test:server -- assistant
 - [ ] A failing notifier neither fails nor delays the run, retries with backoff, and shows its last failure in Settings. Verify: task test:server -- assistant
 - [ ] A message a person sends in the Assistant session triggers no notification. Verify: task test:server -- assistant
 - [ ] The notifier credential is read from the secrets vault and appears in no log or error. Verify: task test:server -- assistant, and rg for the test credential in the dev Pi log prints nothing
 - [ ] Human: with the dev Pi running, fire a schedule and watch the phone. Expected: a notification on the lock screen within a minute of the answer, and tapping it opens the Assistant session
+
+- [ ] A proactive run whose final answer is exact NO_REPLY triggers no notification. Verify: task test:server -- assistant
 
 ## Definition of done
 
