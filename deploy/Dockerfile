@@ -44,11 +44,12 @@ RUN set -eu; \
     rm -rf /tmp/pi-roam-install /root/.npm; \
     test "$(pi-roam --version)" = "$PI_ROAM_VERSION"
 
-# Prepare XDG mount points with permissions Pi Roam enforces:
+# Prepare XDG and backup mount points with permissions Pi Roam enforces:
 # - /data: owned by non-root user, mode 0700 (private data, state, cache)
-# - /config: owned by root, mode 0755 (read-only config mount; not group/other writable)
-RUN install -d -o node -g node -m 0700 /data \
-    && install -d -o root -g root -m 0755 /config
+# - /backup: owned by non-root user, mode 0700 (local folder backup target, outside /data)
+# - /config/pi/server/default: owned by root, mode 0755 (read-only config mount; not group/other writable)
+RUN install -d -o node -g node -m 0700 /data /backup \
+    && install -d -o root -g root -m 0755 /config /config/pi/server/default
 
 ENV XDG_CONFIG_HOME=/config \
     XDG_DATA_HOME=/data \

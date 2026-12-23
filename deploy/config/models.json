@@ -1,0 +1,7 @@
+{
+	"providers": {
+		"anthropic": {
+			"apiKey": "!cat /run/secrets/provider_api_key"
+		}
+	}
+}
