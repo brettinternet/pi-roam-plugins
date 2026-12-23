@@ -1,11 +1,12 @@
 // Server facet for brettinternet.assistant: seeds one private Assistant place and session, locks down tools,
-// and exposes `Assistant.send` for proactive plugin-authored inputs.
+// serves `ScheduleKind` and `SchedulerKind`, runs the scheduler timer, and exposes `Assistant.send`.
 
 import {
 	bool,
 	type Ctx,
 	contribute,
 	defineFacet,
+	forbidden,
 	idOf,
 	obj,
 	opt,
@@ -23,18 +24,36 @@ import { DOCS_SWITCHES, DocsToolsKind } from "@earendil-works/pi-roam/v1/docs";
 import { ThisDevice } from "@earendil-works/pi-roam/v1/environments";
 import { MANAGE } from "@earendil-works/pi-roam/v1/harness";
 import { InstructionsId, InstructionsKind } from "@earendil-works/pi-roam/v1/prompt";
-import { makeWorkspace, OneThing, ServerRuntime, Things, workspaceServer } from "@earendil-works/pi-roam/v1/server";
+import {
+	makeWorkspace,
+	OneThing,
+	ServerRuntime,
+	Things,
+	thingServer,
+	workspaceServer,
+} from "@earendil-works/pi-roam/v1/server";
 import { SessionControl, SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import { TERMINAL_SWITCHES, TerminalToolsKind } from "@earendil-works/pi-roam/v1/terminals";
 import { CODING_SWITCHES, CodingToolsKind } from "@earendil-works/pi-roam/v1/tools";
-import { Assistant, type AssistantSeeded } from "./contract.server.ts";
-import { AssistantInput, AssistantPlace, DEFAULT_PERSONA } from "./contract.ts";
+import { Assistant, type AssistantSeeded, Scheduler } from "./contract.server.ts";
+import {
+	AssistantInput,
+	AssistantPlace,
+	DEFAULT_PERSONA,
+	ScheduleKind,
+	SchedulerId,
+	SchedulerKind,
+	type ScheduleSpec,
+} from "./contract.ts";
 import { assistantPlugin } from "./plugin.ts";
+import { ScheduleStore, serveScheduleStore } from "./schedule-store.ts";
+import { serveScheduler } from "./scheduler.ts";
 
 /** Persisted seeding progress so restarts, Apply reloads, and partial crashes never duplicate the place or session. */
 const SeedRecord = obj({
 	place: opt(WorkspaceId),
 	persona: opt(InstructionsId),
+	scheduler: opt(SchedulerId),
 	deviceHidden: opt(bool()),
 	session: opt(SessionId),
 });
@@ -49,14 +68,31 @@ const SeedDocument = assistantPlugin.document("seed", {
 	checkpointWhen: () => true,
 });
 
+const FALLBACK_SPEC: ScheduleSpec = { kind: "once", atMs: 0 };
+
 /** Extracts a complete `AssistantSeeded` value once every step has committed. */
 function seededOf(record: SeedRecord): AssistantSeeded | null {
-	if (record.place === undefined || record.persona === undefined || record.session === undefined) return null;
+	if (
+		record.place === undefined ||
+		record.persona === undefined ||
+		record.scheduler === undefined ||
+		record.session === undefined
+	) {
+		return null;
+	}
 	if (record.deviceHidden !== true) return null;
-	return { place: record.place, persona: record.persona, session: record.session };
+	return {
+		place: record.place,
+		persona: record.persona,
+		scheduler: record.scheduler,
+		session: record.session,
+	};
 }
 
 export default defineFacet((host) => {
+	serveScheduleStore(host);
+	serveScheduler(host);
+
 	workspaceServer(host, AssistantPlace, {
 		making: async () => ({
 			private: true,
@@ -66,6 +102,12 @@ export default defineFacet((host) => {
 					kind: InstructionsKind,
 					name: "Persona",
 					input: { text: DEFAULT_PERSONA },
+					fixed: true,
+				},
+				{
+					kind: SchedulerKind,
+					name: "Scheduler",
+					input: {},
 					fixed: true,
 				},
 				{
@@ -88,6 +130,69 @@ export default defineFacet((host) => {
 				},
 			],
 		}),
+	});
+
+	thingServer(host, ScheduleKind, {
+		implement: ({ thing, self }) => {
+			const store = self.get(ScheduleStore, {});
+			const read = () => self.liveQuery(store.rows.one, { schedule: thing }, { first: 1 });
+			let row: ReturnType<typeof read> | undefined;
+			const theRow = () => {
+				row ??= read();
+				return row;
+			};
+			return {
+				spec: () => self.derive([theRow()], ([{ rows }]) => rows[0]?.spec ?? FALLBACK_SPEC),
+				timezone: () => self.derive([theRow()], ([{ rows }]) => rows[0]?.timezone ?? "UTC"),
+				prompt: () => self.derive([theRow()], ([{ rows }]) => rows[0]?.prompt ?? ""),
+				quietIfNothing: () => self.derive([theRow()], ([{ rows }]) => rows[0]?.quietIfNothing ?? false),
+				enabled: () => self.derive([theRow()], ([{ rows }]) => rows[0]?.enabled ?? false),
+				nextRunAt: () => self.derive([theRow()], ([{ rows }]) => rows[0]?.nextRunAt ?? null),
+				lastRun: () => self.derive([theRow()], ([{ rows }]) => rows[0]?.lastRun ?? null),
+				update: (patch, ctx) => store.update({ schedule: thing, patch }, ctx),
+			};
+		},
+		making: async ({ workspace, thing, input }, ctx) => {
+			const assistant = await ctx.get(Assistant, {});
+			const seeded = await assistant.ensureSeeded({}, ctx);
+			if (workspace !== seeded.place && workspace !== seeded.session) {
+				throw forbidden("assistant: schedules may only be created in the Assistant place or session");
+			}
+			const store = await ctx.get(ScheduleStore, {});
+			await store.create(
+				{
+					schedule: thing,
+					name: "Schedule",
+					spec: input.spec,
+					timezone: input.timezone ?? "UTC",
+					prompt: input.prompt,
+					quietIfNothing: input.quietIfNothing ?? false,
+					enabled: input.enabled ?? true,
+				},
+				ctx,
+			);
+		},
+		deleted: async (thing, ctx) => {
+			await (await ctx.get(ScheduleStore, {})).remove({ schedule: thing }, ctx);
+		},
+	});
+
+	thingServer(host, SchedulerKind, {
+		implement: ({ self }) => {
+			const store = self.get(ScheduleStore, {});
+			return {
+				dailyCap: () => self.derive([store.policy], ([policy]) => policy.dailyCap),
+				sentToday: () => self.derive([store.policy], ([policy]) => policy.sentToday),
+				dayKey: () => self.derive([store.policy], ([policy]) => policy.dayKey),
+				capReached: () => self.derive([store.policy], ([policy]) => policy.sentToday >= policy.dailyCap),
+				setDailyCap: ({ dailyCap }, ctx) => store.setDailyCap({ dailyCap }, ctx),
+			};
+		},
+		making: async ({ input }, ctx) => {
+			if (input.dailyCap !== undefined) {
+				await (await ctx.get(ScheduleStore, {})).setDailyCap({ dailyCap: input.dailyCap }, ctx);
+			}
+		},
 	});
 
 	host.serve(Assistant, (_params, object) => {
@@ -129,6 +234,18 @@ export default defineFacet((host) => {
 				}, ctx);
 			}
 
+			let scheduler = seed.value.scheduler;
+			if (scheduler === undefined) {
+				const list = await ctx.get(ThingsList, { workspace: place, kind: SchedulerKind.name, from: "" });
+				const rows = await until(list.list, (value) => value.rows.length > 0, ctx);
+				const found = idOf(SchedulerKind, rows.rows[0]!);
+				if (found === undefined) throw new Error("assistant: seeded Scheduler thing not found");
+				scheduler = found;
+				await seed.change((draft) => {
+					draft.scheduler = scheduler;
+				}, ctx);
+			}
+
 			if (seed.value.deviceHidden !== true) {
 				const deviceRef = await ctx.get(OneThing, { kind: ThisDevice.name });
 				const device = await until(deviceRef.thing, (id) => id !== "", ctx);
@@ -155,7 +272,7 @@ export default defineFacet((host) => {
 				}, ctx);
 			}
 
-			return { place, persona, session };
+			return { place, persona, scheduler, session };
 		}
 
 		function ensureSeeded(ctx: Ctx<PiRoamPrincipal>): Promise<AssistantSeeded> {
@@ -206,8 +323,9 @@ export default defineFacet((host) => {
 		};
 	});
 
-	// Hold `Assistant` for the facet's lifetime so seeding runs on Apply and server startup.
+	// Hold `Assistant` and `Scheduler` for the facet's lifetime so seeding and the scheduler timer run on Apply and startup.
 	contribute(host, assistantPlugin.id("seeder"), (object) => {
 		object.get(Assistant, {});
+		object.get(Scheduler, {});
 	});
 });

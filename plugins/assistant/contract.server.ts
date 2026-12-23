@@ -1,6 +1,9 @@
-// Server-side public contract for brettinternet.assistant: seeding state and proactive send wrapper.
+// Server-side public contract for brettinternet.assistant: seeding state, proactive send wrapper, and scheduler.
 
 import {
+	bool,
+	event,
+	int,
 	method,
 	nul,
 	obj,
@@ -14,13 +17,15 @@ import {
 } from "@earendil-works/pi-roam/v1";
 import { InstructionsId } from "@earendil-works/pi-roam/v1/prompt";
 import { SAID_MAX } from "@earendil-works/pi-roam/v1/sessions";
+import { ScheduleId, ScheduleRunOutcome, SchedulerId } from "./contract.ts";
 import { assistantPlugin } from "./plugin.ts";
 
-/** Identifiers of the seeded private Assistant place, its session, and its persona instructions thing. */
+/** Identifiers of the seeded private Assistant place, its session, its persona, and its scheduler settings thing. */
 export const AssistantSeeded = obj({
 	place: WorkspaceId,
 	session: SessionId,
 	persona: InstructionsId,
+	scheduler: SchedulerId,
 });
 
 /** Identifiers of the seeded Assistant resources (see `AssistantSeeded`). */
@@ -51,5 +56,54 @@ export const Assistant = assistantPlugin.local("assistant", {
 		ensureSeeded: method(obj({}), AssistantSeeded),
 		/** Places a proactive input into the Assistant session, deduplicated by `requestId`. */
 		send: method(AssistantSendInput, obj({ session: SessionId })),
+	},
+});
+
+/** Event emitted after a scheduled run completes or is blocked by the daily cap. */
+export const ScheduledRunEvent = obj({
+	schedule: ScheduleId,
+	name: str(),
+	dueAt: int({ min: 0 }),
+	firedAt: int({ min: 0 }),
+	requestId: str(),
+	quietIfNothing: bool(),
+	outcome: ScheduleRunOutcome,
+	answerText: opt(str()),
+	error: opt(str()),
+});
+
+/** Event emitted after a scheduled run completes or is blocked by the daily cap (see `ScheduledRunEvent`). */
+export type ScheduledRunEvent = Static<typeof ScheduledRunEvent>;
+
+/** Current scheduler timer and daily-cap status. */
+export const SchedulerStatus = obj({
+	dailyCap: int({ min: 0 }),
+	sentToday: int({ min: 0 }),
+	dayKey: str(),
+	capReached: bool(),
+	running: bool(),
+	generation: int({ min: 0 }),
+});
+
+/** Current scheduler timer and daily-cap status (see `SchedulerStatus`). */
+export type SchedulerStatus = Static<typeof SchedulerStatus>;
+
+/**
+ * Server-only local object running the schedule timer, enforcing the daily automated send cap,
+ * and emitting `ran` events (consumed by delivery/doorbell plugins such as ROAM-9).
+ */
+export const Scheduler = assistantPlugin.local("scheduler-service", {
+	version: 1,
+	params: {},
+	members: {
+		/** Live scheduler and daily cap status. */
+		status: SchedulerStatus,
+		/** Emitted when a scheduled run finishes (`sent`, `suppressed`, `failed`, or `cap_reached`). */
+		ran: event(ScheduledRunEvent),
+		/** Evaluates due schedules at `nowMs` (default `Date.now()`) and awaits their completion. */
+		tick: method(
+			obj({ nowMs: opt(int({ min: 0 })) }),
+			obj({ fired: int({ min: 0 }), skippedByCap: int({ min: 0 }) }),
+		),
 	},
 });

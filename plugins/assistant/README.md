@@ -16,7 +16,10 @@ On a fresh Pi (at server startup or Apply), `brettinternet.assistant` idempotent
 3. **Persona instructions** (`pi.prompt.instructions`, named `Persona`, fixed in the Assistant
    place) seeded with `DEFAULT_PERSONA`. Edit it live in **Settings** on the Assistant place;
    changes take effect on the next model request without restarting.
-4. **Tool lockdown** scoped strictly to the Assistant place:
+4. **Scheduler settings** (`brettinternet.assistant.scheduler`, named `Scheduler`, fixed in the
+   Assistant place) exposing the configurable daily automated send cap (default `50` sends per UTC
+   day) and live cap-reached state in **Settings**.
+5. **Tool lockdown** scoped strictly to the Assistant place:
     - `pi.tools.coding` override with all coding switches (`read`, `write`, `edit`, `bash`,
       `manage`) disabled.
     - `pi.terminals.tools` override with all terminal switches (`open`, `send`, `read`, `capture`,
@@ -42,13 +45,41 @@ session via `HarnessPlugins` (`plugins/docs/worker.ts`) and cannot be removed pe
   formatting rules, and behavioral constraints, but cannot delete the base `<identity>` block
   above it.
 
+## Scheduled prompts and reminders
+
+Each schedule or reminder is a `brettinternet.assistant.schedule` thing living in the Assistant
+place or session:
+
+- **Timing:** 5-field cron expression evaluated DST-safely in an IANA timezone, fixed elapsed
+  interval, or one-shot timestamp.
+- **Settings UI:** Edit timing, timezone, prompt, `quietIfNothing`, or enable/disable any schedule
+  in **Settings** on the Assistant place or session.
+- **Quiet suppression (`quietIfNothing`):** Appends an instruction telling the assistant to reply
+  with exact `NO_REPLY` when nothing needs attention. When the completed answer is `NO_REPLY`, the
+  run is recorded as `suppressed` (so downstream notification plugins send no doorbell).
+- **Idempotency & downtime catch-up:** The server-facet timer (opened via `self.open` so Apply and
+  shutdown stop it cleanly) derives `requestId` from `schedule:<id>:<dueAt>` and records claimed
+  runs in Chord tables. After downtime spanning multiple missed occurrences, only the latest missed
+  occurrence fires once at startup.
+- **Daily automated send cap:** Enforced atomically before sending. Hitting the cap pauses further
+  scheduled fires, records `cap_reached`, and surfaces the cap state in **Settings** on the
+  `Scheduler` thing until the next UTC day or until the owner raises the cap.
+- **Agent tools:** The Assistant session's worker registers `brettinternet__assistant__schedule__make`,
+  `__read`, and `__update`. Listing and removal use Pi Roam's built-in
+  `pi__things__workspace__things` and `pi__things__workspace__remove` tools.
+
 ## Server API
 
-Other server plugins import `Assistant` from `@brettinternet/pi-roam-assistant/contract.server`:
+Other server plugins import `Assistant` and `Scheduler` from
+`@brettinternet/pi-roam-assistant/contract.server`:
 
-- `Assistant.seeded`: `{ place, session, persona } | null`
+- `Assistant.seeded`: `{ place, session, persona, scheduler } | null`
 - `Assistant.ensureSeeded({}, ctx)`: idempotently ensures the seeded resources exist
 - `Assistant.send({ text, requestId, source?, whenBusy? }, ctx)`: thin wrapper over
   `SessionControl.send` authoring inputs as `{ kind: "plugin", plugin: "brettinternet.assistant" }`,
   deduplicated by `requestId`, and drawn in the transcript with `AssistantInput`
   (`brettinternet.assistant.input`).
+- `Scheduler.status`: live daily cap usage, `capReached`, and timer running state
+- `Scheduler.ran`: event emitted on each settled scheduled run (`sent`, `suppressed`, `failed`, or
+  `cap_reached`)
+- `Scheduler.tick({ nowMs? }, ctx)`: evaluates and runs due schedules at `nowMs`

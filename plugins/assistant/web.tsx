@@ -1,16 +1,41 @@
-// Page facet for brettinternet.assistant: registers the Assistant workspace kind, proactive entry renderer, and texts.
+// Page facet for brettinternet.assistant: registers the Assistant workspace kind, schedule and scheduler
+// settings panels, proactive entry renderer, and texts.
 
 import { defineFacet, Translations } from "@earendil-works/pi-roam/v1";
-import { AutoAwesomeIcon, useMessages, workspacePage } from "@earendil-works/pi-roam/v1/web";
+import {
+	AutoAwesomeIcon,
+	CalendarMonthIcon,
+	thingPage,
+	useMessages,
+	workspacePage,
+} from "@earendil-works/pi-roam/v1/web";
 import { type EntryRendererProps, entryRenderer } from "@earendil-works/pi-roam/v1/web/transcript";
-import { AssistantInput, type AssistantInputData, AssistantPlace } from "./contract.ts";
+import { AssistantInput, type AssistantInputData, AssistantPlace, ScheduleKind, SchedulerKind } from "./contract.ts";
 import { messages } from "./messages.ts";
+import {
+	SCHEDULE_SETTINGS_READ,
+	SCHEDULER_SETTINGS_READ,
+	SchedulerSettings,
+	ScheduleSettings,
+} from "./schedule-settings.tsx";
 
 export default defineFacet((_host, self) => {
 	workspacePage(self, AssistantPlace, {
 		title: messages.message("placeTitle"),
 		icon: AutoAwesomeIcon,
 		views: [],
+	});
+	thingPage(self, ScheduleKind, {
+		title: messages.message("scheduleTitle"),
+		icon: CalendarMonthIcon,
+		views: [],
+		settings: { component: ScheduleSettings, read: SCHEDULE_SETTINGS_READ },
+	});
+	thingPage(self, SchedulerKind, {
+		title: messages.message("schedulerTitle"),
+		icon: CalendarMonthIcon,
+		views: [],
+		settings: { component: SchedulerSettings, read: SCHEDULER_SETTINGS_READ },
 	});
 	entryRenderer(self, AssistantInput, AssistantInputBody);
 	self.contribute(Translations, messages.translations);
