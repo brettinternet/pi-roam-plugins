@@ -1,0 +1,56 @@
+---
+id: ROAM-1
+title: Run a local dev Pi that loads this repository's plugins
+status: todo
+priority: high
+labels: [dev]
+created: 2026-12-23T05:13:44Z
+updated: 2026-12-23T05:17:30Z
+---
+
+### Why
+
+Every plugin item needs a Pi to load into. This repository already pins
+`@earendil-works/pi-roam` 1.11.0 as a dev dependency, so `node_modules/.bin/pi-roam`
+can run a throwaway Pi without a global install.
+
+### Scope
+
+- Task targets that wrap the pinned binary with `--dir .pi-dev` (gitignored) and a
+  fixed non-default port, so the dev Pi never collides with a default Pi on 8799:
+  `roam:start`, `roam:stop`, `roam:status`, `roam:login` (prints a fresh owner link),
+  `roam:apply`.
+- Register this repository as a folder plugin source of the dev Pi
+  (`pi-roam plugin install <repo>`), so edits show as pending and Apply loads them.
+- README section describing the loop.
+
+### Out of scope
+
+Containers and the homelab deployment (ROAM-3 onward).
+
+### Needs a person once
+
+Sign a model provider in on the dev Pi's Home first run. Later items need a model.
+
+### References
+
+- Roam `README.md` ("The command", `--dir`, `--port`)
+- Roam `docs/writing-plugins.md` steps 3 and 9, `docs/developing.md`
+
+## Acceptance criteria
+
+- [ ] task roam:start starts a Pi whose files live only under gitignored .pi-dev/ and task roam:status reports it running on the dev port. Verify: task roam:start && task roam:status
+- [ ] The repository is a folder plugin source of the dev Pi. Verify: node_modules/.bin/pi-roam plugin sources --dir .pi-dev --json lists this checkout
+- [ ] An edit to a plugin under plugins/ shows as pending and task roam:apply loads it without a restart. Verify: scaffold a sample plugin, edit its view text, task roam:apply, reload the page and observe the new text
+- [ ] task roam:stop stops the server and leaves no pi-roam process. Verify: task roam:stop && task roam:status reports not running
+- [ ] README documents the dev loop and .pi-dev/ is gitignored. Verify: git check-ignore .pi-dev
+
+- [ ] Human: sign a model provider in on the dev Pi from the Home first run. Expected: a new session answers a message
+
+## Definition of done
+
+- [ ] task ci passes on the final commit
+- [ ] Every checked acceptance criterion has evidence naming the verification command and its result
+- [ ] No test was deleted, skipped, or weakened
+- [ ] User-visible behavior changes are reflected in README.md or docs/ in the same change
+- [ ] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
