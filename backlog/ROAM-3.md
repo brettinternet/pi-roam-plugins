@@ -60,7 +60,8 @@ documented installer downloads from `dl.earendil.com`; the npm package
   Evidence: commit cd246a7: signed in via POST http://127.0.0.1:8799/_pi-roam/sign-in/owner/ (token upgraded /chord WebSocket with HTTP 101), ran docker stop && docker rm, started a replacement container on the same /data volume, and verified the same token still upgraded /chord with HTTP 101 while an invalid token returned 401.
 - [x] The read-only root filesystem result is recorded in docs/deploy.md: either the exact tmpfs mounts that make --read-only work through an Apply, or what fails. Verify: docker run --read-only with the documented mounts, then pi-roam apply
   Evidence: commit cd246a7: docs/deploy.md documents --read-only with -v pi-roam-data:/data, --tmpfs /tmp:rw,noexec,nosuid,size=256m, and optional --tmpfs /data/cache:rw,noexec,nosuid,uid=1000,gid=1000,mode=0700,size=256m; verified docker run --read-only with those mounts followed by docker exec pi-roam apply exited 0 ('server reloaded', 'web reloaded', 'applied').
-- [ ] The image healthcheck reports healthy while the server runs and unhealthy after it is stopped. Verify: docker inspect --format {{.State.Health.Status}}
+- [x] The image healthcheck reports healthy while the server runs and unhealthy after it is stopped. Verify: docker inspect --format {{.State.Health.Status}}
+  Evidence: commit cd246a7: HEALTHCHECK CMD ['pi-roam', 'status']; docker inspect --format '{{.State.Health.Status}}' reported healthy while running, and transitioned to unhealthy after docker exec pi-roam stop.
 - [ ] docs/deploy.md records the install route chosen (npm package or installer) and why. Verify: read the section
 
 ## Definition of done
