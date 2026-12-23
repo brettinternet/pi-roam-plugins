@@ -3,9 +3,9 @@ id: ROAM-15
 title: Trial Roam as a daily assistant and write the evaluation
 status: todo
 labels: [eval]
-blocked_by: [ROAM-5, ROAM-8, ROAM-11, ROAM-12]
+blocked_by: [ROAM-5, ROAM-8, ROAM-11, ROAM-12, ROAM-19, ROAM-20]
 created: 2026-12-23T05:17:34Z
-updated: 2026-12-23T05:17:34Z
+updated: 2026-12-23T06:27:50Z
 ---
 
 ### Why
