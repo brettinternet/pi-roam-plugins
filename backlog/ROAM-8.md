@@ -5,7 +5,7 @@ status: in-progress
 labels: [assistant]
 blocked_by: [ROAM-6, ROAM-7]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T18:15:45Z
+updated: 2026-12-23T18:31:38Z
 ---
 
 ### Why
@@ -61,7 +61,8 @@ attributed to the source, never as instructions from the owner.
 
 ## Acceptance criteria
 
-- [ ] A request with no token or a wrong token gets 401 and places no input. Verify: task test:server -- assistant
+- [x] A request with no token or a wrong token gets 401 and places no input. Verify: task test:server -- assistant
+  Evidence: mise exec -- task test:server -- assistant (21/21 pass): missing and wrong bearer tokens on /events and /ntfy/:topic return 401 and place 0 AssistantInput entries.
 - [ ] An oversized or schema-invalid body is rejected with a 4xx and places no input. Verify: task test:server -- assistant
 - [ ] A repeated idempotency key places one input. Verify: task test:server -- assistant
 - [ ] Rules route as configured: immediate sends now, digest queues, drop discards, and cooldown and quiet hours hold an event back. Verify: task test:server -- assistant
