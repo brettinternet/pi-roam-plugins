@@ -69,7 +69,8 @@ attributed to the source, never as instructions from the owner.
   Evidence: mise exec -- task test:server -- assistant (21/21 pass): repeated idempotencyKey returns 202 then 200 {deduplicated:true} and places exactly 1 AssistantInput entry.
 - [x] Rules route as configured: immediate sends now, digest queues, drop discards, and cooldown and quiet hours hold an event back. Verify: task test:server -- assistant
   Evidence: mise exec -- task test:server -- assistant (21/21 pass): first-match rules route immediate/digest/drop as configured; per-source cooldown and IANA quiet hours hold events back into the digest queue.
-- [ ] A digest flush sends one input listing the queued events and sends nothing when the queue is empty. Verify: task test:server -- assistant
+- [x] A digest flush sends one input listing the queued events and sends nothing when the queue is empty. Verify: task test:server -- assistant
+  Evidence: mise exec -- task test:server -- assistant (21/21 pass): flushDigest schedule via Scheduler.tick sends one input listing all 3 queued/held events; flushing an empty queue sends nothing (flushed:0, sent:false).
 - [ ] A source token never appears in a log line, an error or stored plain text. Verify: task test:server -- assistant asserts it, and rg for the test token in the dev Pi log prints nothing
 - [ ] End to end on the dev Pi, a curl with a valid token starts a run in the Assistant session and the input shows the event as a delimited block attributed to its source. Verify: run the curl from docs/assistant.md and read the transcript
 
