@@ -5,7 +5,7 @@ status: in-progress
 priority: high
 labels: [deploy]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T07:19:52Z
+updated: 2026-12-23T07:25:40Z
 ---
 
 ### Why
@@ -67,7 +67,8 @@ documented installer downloads from `dl.earendil.com`; the npm package
 
 ## Definition of done
 
-- [ ] task ci passes on the final commit
+- [x] task ci passes on the final commit
+  Evidence: mise exec -- task ci exited 0 on merged main commit c615b75 (security: 0 leaks, check:code: 6 files, check:scripts, check:format, test:tooling 4/4 passed).
 - [x] Every checked acceptance criterion has evidence naming the verification command and its result
   Evidence: All 6 acceptance criteria have verification commands and observed results recorded against commit cd246a7.
 - [x] No test was deleted, skipped, or weakened
