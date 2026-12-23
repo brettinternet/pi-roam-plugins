@@ -5,7 +5,7 @@ status: todo
 labels: [assistant]
 blocked_by: [ROAM-7, ROAM-9, ROAM-10]
 created: 2026-12-23T05:17:34Z
-updated: 2026-12-23T05:33:30Z
+updated: 2026-12-23T06:27:49Z
 ---
 
 ### Why
@@ -15,8 +15,9 @@ real source through MCP, uses memory, and reaches my phone.
 
 ### Scope
 
-- Connect one existing MCP server (for example a host relay that exposes calendar or
-  system status tools) through Roam's `pi.mcp` plugin, declared in `mcp.json`.
+- Connect one existing MCP server (for example `../agent/`'s Host MCP Bridge exposing
+  calendar/reminders/notes, or a homelab status MCP server) through Roam's `pi.mcp`
+  plugin, declared in `mcp.json`.
 - A "Morning briefing" schedule (ROAM-7) whose prompt tells the assistant to gather
   from that server's tools and write a short briefing.
 - The doorbell (ROAM-9) fires when it is ready.
@@ -27,9 +28,11 @@ real source through MCP, uses memory, and reaches my phone.
 
 - Pi Roam 1.11.0's `mcp.json` supports only `url`, or `command`/`args`/`cwd` (run on
   This device); `headers`, `oauth`, `env` and `${NAME}` expansion are not supported
-  in `mcp.json` yet (`plugins/mcp/README.md`). Pick an MCP server that either signs
-  in via OAuth in Settings, needs no custom headers on a private network, or runs via
-  a stdio command on This device.
+  in `mcp.json` yet (`plugins/mcp/README.md`). For a bearer-authenticated HTTP MCP
+  server (such as Host MCP Bridge), either use OAuth sign-in in Settings, run a local
+  stdio wrapper on This device, or place a tiny auth-injecting loopback reverse proxy
+  sidecar in `deploy/compose.example.yaml` so `mcp.json` points at
+  `http://127.0.0.1:<port>/mcp` without leaking tokens into `mcp.json`.
 
 ### Notes
 
