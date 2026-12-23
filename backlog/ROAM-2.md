@@ -66,7 +66,8 @@ Building the real plugins.
   Evidence: rg -c '^\*\*Answer' docs/findings.md prints 8 (six yes, two partial: Q3 silent entry and Q8 phone visibility/presence), each with concrete observed evidence.
 - [x] Question 1 is proven on the dev Pi: an input sent from a server facet into a session whose worker has stopped produces an answer that SessionControl.answer returns. Verify: follow the reproduction recorded under question 1 and observe the answer
   Evidence: Proven on live dev Pi (task roam:start, created session with gpt-4o-mini, task roam:stop && task roam:start with ps confirming 0 worker processes, POST /x/test.spike/send called SessionControl.send, watched Workspace.activity via watch(root), and SessionControl.answer returned {state:'idle', answers:[{text:'PONG', author:{kind:'plugin', plugin:'test.spike', name:'Spike'}}]}). Also proven across idle-stop in testServer({idleMs:400}).
-- [ ] Each finding names its consequence, and every item whose scope it changes (ROAM-6 to ROAM-11) carries a note saying so. Verify: bl show on each affected item lists the note
+- [x] Each finding names its consequence, and every item whose scope it changes (ROAM-6 to ROAM-11) carries a note saying so. Verify: bl show on each affected item lists the note
+  Evidence: Each section in docs/findings.md names its consequences, and bl note was recorded on ROAM-6, ROAM-7, ROAM-8, ROAM-9, and ROAM-10 (verified via bl show; ROAM-11 scope unchanged).
 - [ ] No spike plugin ships. Verify: the README plugin table and ls plugins show no spike plugin
 
 ## Definition of done
