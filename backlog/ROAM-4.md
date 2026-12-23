@@ -53,7 +53,7 @@ environment).
 
 - [ ] A container started with only deploy/config mounted read-only (via XDG_CONFIG_HOME or /etc/pi) and its secret wired comes up with this repository's plugins loaded. Verify: docker exec CONTAINER pi-roam plugin list --json lists a plugin from this repository as on
 - [ ] The config validates. Verify: docker exec CONTAINER pi-roam config check exits 0
-- [ ] A model provider declared in models.json answers in a new session with its key resolved from the environment, and the key value appears in no tracked file and no log. Verify: send a message and get an answer; rg for the key value in the repository and the server log prints nothing
+- [ ] A model provider declared in models.json answers in a new session with its key resolved via !command (secret file or container env), and the key value appears in no tracked file and no log. Verify: send a message and get an answer; rg for the key value in the repository and the server log prints nothing
 - [ ] After a fresh start Radius remote access is off and no backup target is Radius. Verify: Home shows Only on this device before a host name is added, and pi-roam plugin list shows the configured plugins off
 - [ ] docs/deploy.md explains the plugin source choice (pinned git source or mounted folder) and how to roll out a plugin change. Verify: follow it to roll out a one-line change
 
