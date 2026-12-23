@@ -17,15 +17,16 @@ import {
 } from "@earendil-works/pi-roam/v1";
 import { InstructionsId } from "@earendil-works/pi-roam/v1/prompt";
 import { SAID_MAX } from "@earendil-works/pi-roam/v1/sessions";
-import { ScheduleId, ScheduleRunOutcome, SchedulerId } from "./contract.ts";
+import { EventRouterId, ScheduleId, ScheduleRunOutcome, SchedulerId } from "./contract.ts";
 import { assistantPlugin } from "./plugin.ts";
 
-/** Identifiers of the seeded private Assistant place, its session, its persona, and its scheduler settings thing. */
+/** Identifiers of the seeded private Assistant place, its session, its persona, scheduler, and event router things. */
 export const AssistantSeeded = obj({
 	place: WorkspaceId,
 	session: SessionId,
 	persona: InstructionsId,
 	scheduler: SchedulerId,
+	eventRouter: EventRouterId,
 });
 
 /** Identifiers of the seeded Assistant resources (see `AssistantSeeded`). */
@@ -104,6 +105,33 @@ export const Scheduler = assistantPlugin.local("scheduler-service", {
 		tick: method(
 			obj({ nowMs: opt(int({ min: 0 })) }),
 			obj({ fired: int({ min: 0 }), skippedByCap: int({ min: 0 }) }),
+		),
+	},
+});
+
+/**
+ * Server-only local object managing inbound event digest flushing.
+ * Invoked by `Scheduler` when a `flushDigest` schedule fires, or directly by server callers.
+ */
+export const EventIngest = assistantPlugin.local("event-ingest", {
+	version: 1,
+	params: {},
+	members: {
+		/**
+		 * Drains the queued digest events and places one delimited input into the Assistant session.
+		 * Sends nothing when the queue is empty.
+		 */
+		flushDigest: method(
+			obj({
+				requestId: opt(str({ min: 1, max: 200 })),
+				prompt: opt(str({ max: SAID_MAX })),
+				nowMs: opt(int({ min: 0 })),
+			}),
+			obj({
+				flushed: int({ min: 0 }),
+				sent: bool(),
+				requestId: opt(str()),
+			}),
 		),
 	},
 });

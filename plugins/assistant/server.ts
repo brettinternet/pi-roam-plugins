@@ -40,11 +40,16 @@ import {
 	AssistantInput,
 	AssistantPlace,
 	DEFAULT_PERSONA,
+	EventRouterId,
+	EventRouterKind,
+	EventSourceKind,
 	ScheduleKind,
 	SchedulerId,
 	SchedulerKind,
 	type ScheduleSpec,
 } from "./contract.ts";
+import { serveEventIngest } from "./event-routes.ts";
+import { EventStore, serveEventStore } from "./event-store.ts";
 import { assistantPlugin } from "./plugin.ts";
 import { ScheduleStore, serveScheduleStore } from "./schedule-store.ts";
 import { serveScheduler } from "./scheduler.ts";
@@ -54,6 +59,7 @@ const SeedRecord = obj({
 	place: opt(WorkspaceId),
 	persona: opt(InstructionsId),
 	scheduler: opt(SchedulerId),
+	eventRouter: opt(EventRouterId),
 	deviceHidden: opt(bool()),
 	session: opt(SessionId),
 });
@@ -76,6 +82,7 @@ function seededOf(record: SeedRecord): AssistantSeeded | null {
 		record.place === undefined ||
 		record.persona === undefined ||
 		record.scheduler === undefined ||
+		record.eventRouter === undefined ||
 		record.session === undefined
 	) {
 		return null;
@@ -85,12 +92,15 @@ function seededOf(record: SeedRecord): AssistantSeeded | null {
 		place: record.place,
 		persona: record.persona,
 		scheduler: record.scheduler,
+		eventRouter: record.eventRouter,
 		session: record.session,
 	};
 }
 
 export default defineFacet((host) => {
 	serveScheduleStore(host);
+	serveEventStore(host);
+	serveEventIngest(host);
 	serveScheduler(host);
 
 	workspaceServer(host, AssistantPlace, {
@@ -107,6 +117,12 @@ export default defineFacet((host) => {
 				{
 					kind: SchedulerKind,
 					name: "Scheduler",
+					input: {},
+					fixed: true,
+				},
+				{
+					kind: EventRouterKind,
+					name: "Events",
 					input: {},
 					fixed: true,
 				},
@@ -146,6 +162,7 @@ export default defineFacet((host) => {
 				timezone: () => self.derive([theRow()], ([{ rows }]) => rows[0]?.timezone ?? "UTC"),
 				prompt: () => self.derive([theRow()], ([{ rows }]) => rows[0]?.prompt ?? ""),
 				quietIfNothing: () => self.derive([theRow()], ([{ rows }]) => rows[0]?.quietIfNothing ?? false),
+				flushDigest: () => self.derive([theRow()], ([{ rows }]) => rows[0]?.flushDigest ?? false),
 				enabled: () => self.derive([theRow()], ([{ rows }]) => rows[0]?.enabled ?? false),
 				nextRunAt: () => self.derive([theRow()], ([{ rows }]) => rows[0]?.nextRunAt ?? null),
 				lastRun: () => self.derive([theRow()], ([{ rows }]) => rows[0]?.lastRun ?? null),
@@ -167,6 +184,7 @@ export default defineFacet((host) => {
 					timezone: input.timezone ?? "UTC",
 					prompt: input.prompt,
 					quietIfNothing: input.quietIfNothing ?? false,
+					flushDigest: input.flushDigest ?? false,
 					enabled: input.enabled ?? true,
 				},
 				ctx,
@@ -192,6 +210,69 @@ export default defineFacet((host) => {
 			if (input.dailyCap !== undefined) {
 				await (await ctx.get(ScheduleStore, {})).setDailyCap({ dailyCap: input.dailyCap }, ctx);
 			}
+		},
+	});
+
+	thingServer(host, EventSourceKind, {
+		implement: ({ thing, self }) => {
+			const store = self.get(EventStore, {});
+			const read = () => self.liveQuery(store.sources.one, { source: thing }, { first: 1 });
+			let row: ReturnType<typeof read> | undefined;
+			const theRow = () => {
+				row ??= read();
+				return row;
+			};
+			return {
+				slug: () => self.derive([theRow()], ([{ rows }]) => rows[0]?.slug ?? ""),
+				enabled: () => self.derive([theRow()], ([{ rows }]) => rows[0]?.enabled ?? false),
+				cooldownSeconds: () => self.derive([theRow()], ([{ rows }]) => rows[0]?.cooldownSeconds ?? 0),
+				hasToken: () => self.derive([theRow()], ([{ rows }]) => rows[0]?.hasToken ?? false),
+				tokenUpdatedAt: () => self.derive([theRow()], ([{ rows }]) => rows[0]?.tokenUpdatedAt ?? null),
+				lastEventAt: () => self.derive([theRow()], ([{ rows }]) => rows[0]?.lastEventAt ?? null),
+				sentThisHour: () => self.derive([theRow()], ([{ rows }]) => rows[0]?.sentThisHour ?? 0),
+				update: (patch, ctx) => store.updateSource({ source: thing, patch }, ctx),
+				rotateToken: (_args, ctx) => store.rotateToken({ source: thing }, ctx),
+				revokeToken: (_args, ctx) => store.revokeToken({ source: thing }, ctx),
+			};
+		},
+		making: async ({ workspace, thing, input }, ctx) => {
+			const assistant = await ctx.get(Assistant, {});
+			const seeded = await assistant.ensureSeeded({}, ctx);
+			if (workspace !== seeded.place && workspace !== seeded.session) {
+				throw forbidden("assistant: event sources may only be created in the Assistant place or session");
+			}
+			const derivedSlug = input.slug?.trim() || "source";
+			const store = await ctx.get(EventStore, {});
+			await store.createSource(
+				{
+					source: thing,
+					slug: derivedSlug,
+					enabled: input.enabled ?? true,
+					cooldownSeconds: input.cooldownSeconds ?? 0,
+				},
+				ctx,
+			);
+		},
+		deleted: async (thing, ctx) => {
+			await (await ctx.get(EventStore, {})).removeSource({ source: thing }, ctx);
+		},
+	});
+
+	thingServer(host, EventRouterKind, {
+		implement: ({ self }) => {
+			const store = self.get(EventStore, {});
+			return {
+				rules: () => self.derive([store.router], ([state]) => state.rules),
+				defaultAction: () => self.derive([store.router], ([state]) => state.defaultAction),
+				quietHours: () => self.derive([store.router], ([state]) => state.quietHours),
+				maxPerSourcePerHour: () => self.derive([store.router], ([state]) => state.maxPerSourcePerHour),
+				maxTotalPerDay: () => self.derive([store.router], ([state]) => state.maxTotalPerDay),
+				failOpenHighUrgency: () => self.derive([store.router], ([state]) => state.failOpenHighUrgency),
+				sentToday: () => self.derive([store.router], ([state]) => state.sentToday),
+				dayKey: () => self.derive([store.router], ([state]) => state.dayKey),
+				queuedCount: () => self.derive([store.router], ([state]) => state.queuedCount),
+				update: (patch, ctx) => store.updateRouter({ patch }, ctx),
+			};
 		},
 	});
 
@@ -246,6 +327,18 @@ export default defineFacet((host) => {
 				}, ctx);
 			}
 
+			let eventRouter = seed.value.eventRouter;
+			if (eventRouter === undefined) {
+				const list = await ctx.get(ThingsList, { workspace: place, kind: EventRouterKind.name, from: "" });
+				const rows = await until(list.list, (value) => value.rows.length > 0, ctx);
+				const found = idOf(EventRouterKind, rows.rows[0]!);
+				if (found === undefined) throw new Error("assistant: seeded Events router thing not found");
+				eventRouter = found;
+				await seed.change((draft) => {
+					draft.eventRouter = eventRouter;
+				}, ctx);
+			}
+
 			if (seed.value.deviceHidden !== true) {
 				const deviceRef = await ctx.get(OneThing, { kind: ThisDevice.name });
 				const device = await until(deviceRef.thing, (id) => id !== "", ctx);
@@ -272,7 +365,7 @@ export default defineFacet((host) => {
 				}, ctx);
 			}
 
-			return { place, persona, scheduler, session };
+			return { place, persona, scheduler, eventRouter, session };
 		}
 
 		function ensureSeeded(ctx: Ctx<PiRoamPrincipal>): Promise<AssistantSeeded> {

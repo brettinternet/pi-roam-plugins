@@ -32,6 +32,7 @@ export const ScheduleRow = obj({
 	timezone: str(),
 	prompt: str(),
 	quietIfNothing: bool(),
+	flushDigest: bool(),
 	enabled: bool(),
 	nextRunAt: union([int({ min: 0 }), nul()]),
 	lastRun: union([ScheduleLastRun, nul()]),
@@ -45,6 +46,7 @@ export const ClaimedRun = obj({
 	name: str(),
 	prompt: str(),
 	quietIfNothing: bool(),
+	flushDigest: bool(),
 	dueAt: int({ min: 0 }),
 	firedAt: int({ min: 0 }),
 	requestId: str(),
@@ -76,6 +78,7 @@ export const ScheduleStore = assistantPlugin.local("schedule-store", {
 				timezone: str({ min: 1, max: 100 }),
 				prompt: str({ min: 1, max: SAID_MAX }),
 				quietIfNothing: bool(),
+				flushDigest: opt(bool()),
 				enabled: bool(),
 				nowMs: opt(int({ min: 0 })),
 			}),
@@ -108,6 +111,7 @@ const Schedules = assistantPlugin.table("schedules", {
 		timezone: str(),
 		prompt: str(),
 		quietIfNothing: bool(),
+		flushDigest: bool(),
 		enabled: bool(),
 		nextRunAt: opt(int()),
 		lastRun: opt(json(ScheduleLastRun, { version: 1 })),
@@ -173,6 +177,7 @@ export function serveScheduleStore(host: FacetHost<PiRoamPrincipal>): void {
 						timezone: row.timezone,
 						prompt: row.prompt,
 						quietIfNothing: row.quietIfNothing,
+						flushDigest: row.flushDigest,
 						enabled: row.enabled,
 						nextRunAt: row.nextRunAt ?? null,
 						lastRun: row.lastRun ?? null,
@@ -184,6 +189,7 @@ export function serveScheduleStore(host: FacetHost<PiRoamPrincipal>): void {
 						"timezone",
 						"prompt",
 						"quietIfNothing",
+						"flushDigest",
 						"enabled",
 						"nextRunAt",
 						"lastRun",
@@ -195,7 +201,7 @@ export function serveScheduleStore(host: FacetHost<PiRoamPrincipal>): void {
 				},
 			),
 			policy,
-			create: ({ schedule, name, spec, timezone, prompt, quietIfNothing, enabled, nowMs }, ctx) => {
+			create: ({ schedule, name, spec, timezone, prompt, quietIfNothing, flushDigest, enabled, nowMs }, ctx) => {
 				validateOrThrow(spec, timezone);
 				const now = nowMs ?? Date.now();
 				const nextRunAt = initialNextRun(spec, timezone, enabled, now);
@@ -207,6 +213,7 @@ export function serveScheduleStore(host: FacetHost<PiRoamPrincipal>): void {
 						timezone,
 						prompt,
 						quietIfNothing,
+						flushDigest: flushDigest ?? false,
 						enabled,
 						...(nextRunAt === undefined ? {} : { nextRunAt }),
 					});
@@ -221,6 +228,7 @@ export function serveScheduleStore(host: FacetHost<PiRoamPrincipal>): void {
 					const timezone = patch.timezone ?? existing.timezone;
 					const prompt = patch.prompt ?? existing.prompt;
 					const quietIfNothing = patch.quietIfNothing ?? existing.quietIfNothing;
+					const flushDigest = patch.flushDigest ?? existing.flushDigest;
 					const enabled = patch.enabled ?? existing.enabled;
 					validateOrThrow(spec, timezone);
 
@@ -240,6 +248,7 @@ export function serveScheduleStore(host: FacetHost<PiRoamPrincipal>): void {
 						timezone,
 						prompt,
 						quietIfNothing,
+						flushDigest,
 						enabled,
 						...(nextRunAt === undefined ? {} : { nextRunAt }),
 						...(existing.lastRun === undefined ? {} : { lastRun: existing.lastRun }),
@@ -305,6 +314,7 @@ export function serveScheduleStore(host: FacetHost<PiRoamPrincipal>): void {
 								timezone: row.timezone,
 								prompt: row.prompt,
 								quietIfNothing: row.quietIfNothing,
+								flushDigest: row.flushDigest,
 								enabled: nextEnabled,
 								...(nextAfter === undefined ? {} : { nextRunAt: nextAfter }),
 								...(row.lastRun === undefined ? {} : { lastRun: row.lastRun }),
@@ -317,6 +327,7 @@ export function serveScheduleStore(host: FacetHost<PiRoamPrincipal>): void {
 							name: row.name,
 							prompt: row.prompt,
 							quietIfNothing: row.quietIfNothing,
+							flushDigest: row.flushDigest,
 							dueAt,
 							firedAt: nowMs,
 							requestId,
@@ -336,6 +347,7 @@ export function serveScheduleStore(host: FacetHost<PiRoamPrincipal>): void {
 								timezone: row.timezone,
 								prompt: row.prompt,
 								quietIfNothing: row.quietIfNothing,
+								flushDigest: row.flushDigest,
 								enabled: nextEnabled,
 								...(nextAfter === undefined ? {} : { nextRunAt: nextAfter }),
 								lastRun,
@@ -353,6 +365,7 @@ export function serveScheduleStore(host: FacetHost<PiRoamPrincipal>): void {
 							timezone: row.timezone,
 							prompt: row.prompt,
 							quietIfNothing: row.quietIfNothing,
+							flushDigest: row.flushDigest,
 							enabled: nextEnabled,
 							...(nextAfter === undefined ? {} : { nextRunAt: nextAfter }),
 							...(row.lastRun === undefined ? {} : { lastRun: row.lastRun }),
