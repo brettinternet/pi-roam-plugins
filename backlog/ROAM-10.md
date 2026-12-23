@@ -70,7 +70,8 @@ a migration and a test that opens the old store (`docs/data.md`).
   Evidence: mise exec -- task test:server -- memory passed (6/6): renderMemoryPrompt and agent harness integration verified memory prompt section stays <= configured budget (including <memory> wrapper) and is byte-identical across two requests when no note changed.
 - [x] A session at a place where memory is disabled, or held by someone without Read on it, gets neither the section nor the tools. Verify: task test:server -- memory
   Evidence: mise exec -- task test:server -- memory passed (6/6): disabled override Memory thing and session without Read on Memory thing both received neither the memory prompt section nor any brettinternet__memory__memory__* tools; kindServer also verified guest without Read is refused.
-- [ ] A saved note is found by search and returned whole by read. Verify: task test:server -- memory
+- [x] A saved note is found by search and returned whole by read. Verify: task test:server -- memory
+  Evidence: mise exec -- task test:server -- memory passed (6/6): saved recall notes are indexed in derived FTS5 (memory-fts.sqlite) and authoritative Chord table (recall-notes), found by search, and returned whole by read (both via kindServer and agent code-mode tools).
 - [ ] The owner reads and edits the core notes on the page, and the next request carries the edit. Verify: task test:page -- memory, then on the dev Pi edit a note and ask the assistant what it says
 - [ ] Memory carries across sessions. Verify: on the dev Pi state a preference in one session, ask the assistant to remember it, start a new session and see the preference applied
 
