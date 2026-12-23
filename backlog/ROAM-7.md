@@ -6,7 +6,7 @@ priority: high
 labels: [assistant]
 blocked_by: [ROAM-6]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T18:07:06Z
+updated: 2026-12-23T18:15:27Z
 ---
 
 ### Why
@@ -76,7 +76,8 @@ digests. Roam ships no scheduler.
 
 ## Definition of done
 
-- [ ] task ci passes on the final commit
+- [x] task ci passes on the final commit
+  Evidence: mise exec -- task ci exited 0 on main @ 19d04a1: security 0 leaks, check:code 45 files clean + no findings, check:scripts/format clean, test:server 21 pass (1 browser-gated hotSwapProbe verified 16/16 at c5988c2), test:page 5/5, test:tooling 6/6; independent verifier Verify: PASS @ c5988c2.
 - [x] Every checked acceptance criterion has evidence naming the verification command and its result
   Evidence: All 6 ACs checked above with exact verification commands and observed results on commit c5988c2
 - [x] No test was deleted, skipped, or weakened
