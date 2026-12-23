@@ -5,7 +5,7 @@ status: in-progress
 priority: high
 labels: [dev]
 created: 2026-12-23T05:13:44Z
-updated: 2026-12-23T07:07:26Z
+updated: 2026-12-23T07:14:41Z
 ---
 
 ### Why
@@ -45,7 +45,8 @@ Sign a model provider in on the dev Pi's Home first run. Later items need a mode
 - [ ] The repository is a folder plugin source of the dev Pi. Verify: node_modules/.bin/pi-roam plugin sources --dir .pi-dev --json lists this checkout
 - [ ] An edit to a plugin under plugins/ shows as pending and task roam:apply loads it without a restart. Verify: scaffold a sample plugin, edit its view text, task roam:apply, reload the page and observe the new text
 - [ ] task roam:stop stops the server and leaves no pi-roam process. Verify: task roam:stop && task roam:status reports not running
-- [ ] README documents the dev loop and .pi-dev/ is gitignored. Verify: git check-ignore .pi-dev
+- [x] README documents the dev loop and .pi-dev/ is gitignored. Verify: git check-ignore .pi-dev
+  Evidence: git check-ignore .pi-dev exited 0 and printed '.pi-dev' on commit 5ce3497; README.md documents Local dev Pi loop.
 
 - [ ] Human: sign a model provider in on the dev Pi from the Home first run. Expected: a new session answers a message
 
