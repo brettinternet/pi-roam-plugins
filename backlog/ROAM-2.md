@@ -6,7 +6,7 @@ priority: high
 labels: [dev]
 blocked_by: [ROAM-1]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T16:33:55Z
+updated: 2026-12-23T16:49:28Z
 ---
 
 ### Why
@@ -62,7 +62,8 @@ Building the real plugins.
 
 ## Acceptance criteria
 
-- [ ] docs/findings.md has one section per question (eight) with an Answer of yes, no or partial and the evidence observed. Verify: rg -c "^\*\*Answer" docs/findings.md prints 8
+- [x] docs/findings.md has one section per question (eight) with an Answer of yes, no or partial and the evidence observed. Verify: rg -c "^\*\*Answer" docs/findings.md prints 8
+  Evidence: rg -c '^\*\*Answer' docs/findings.md prints 8 (six yes, two partial: Q3 silent entry and Q8 phone visibility/presence), each with concrete observed evidence.
 - [ ] Question 1 is proven on the dev Pi: an input sent from a server facet into a session whose worker has stopped produces an answer that SessionControl.answer returns. Verify: follow the reproduction recorded under question 1 and observe the answer
 - [ ] Each finding names its consequence, and every item whose scope it changes (ROAM-6 to ROAM-11) carries a note saying so. Verify: bl show on each affected item lists the note
 - [ ] No spike plugin ships. Verify: the README plugin table and ls plugins show no spike plugin
