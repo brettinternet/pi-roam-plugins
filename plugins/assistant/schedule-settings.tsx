@@ -1,11 +1,19 @@
-// Settings components for `ScheduleKind` and `SchedulerKind` in Pi Roam Settings.
+// Settings and make-form components for `ScheduleKind` and `SchedulerKind` in Pi Roam Settings.
 
 import { Button, Input, SelectionControlAndLabel, Stack, Switch, Text, TextArea } from "@earendil-works/elanor-react";
-import { ErrorLine, type ThingSettingsProps, useAction, useMessages } from "@earendil-works/pi-roam/v1/web";
+import type { InputOf } from "@earendil-works/pi-roam/v1";
+import {
+	ErrorLine,
+	type MakeProps,
+	type ThingSettingsProps,
+	useAction,
+	useMakeState,
+	useMessages,
+} from "@earendil-works/pi-roam/v1/web";
 import { useState } from "react";
 import type { ScheduleKind, SchedulerKind, ScheduleSpec } from "./contract.ts";
 import { messages } from "./messages.ts";
-import { parseOnceTimestamp } from "./schedule-eval.ts";
+import { parseOnceTimestamp, validateScheduleSpec } from "./schedule-eval.ts";
 
 /** Members read by `ScheduleSettings`. */
 export const SCHEDULE_SETTINGS_READ = [
@@ -32,6 +40,21 @@ function specValueText(spec: ScheduleSpec): string {
 			return String(Math.round(spec.everyMs / 1_000));
 		case "once":
 			return new Date(spec.atMs).toISOString();
+	}
+}
+
+/** Builds a schedule spec from a Settings draft; throws an `Error` with a readable message when it is invalid. */
+function specFromDraft(kind: SpecKind, value: string, timezone: string, anchorMs: number): ScheduleSpec {
+	switch (kind) {
+		case "cron":
+			return { kind: "cron", expr: value.trim() };
+		case "interval": {
+			const seconds = Number(value.trim());
+			if (!Number.isFinite(seconds) || seconds < 1) throw new Error("Interval must be at least 1 second.");
+			return { kind: "interval", everyMs: Math.round(seconds * 1_000), anchorMs };
+		}
+		case "once":
+			return { kind: "once", atMs: parseOnceTimestamp(value, timezone) };
 	}
 }
 
@@ -75,27 +98,8 @@ export function ScheduleSettings({
 		setLocalError(undefined);
 		let nextSpec: ScheduleSpec;
 		try {
-			switch (activeKind) {
-				case "cron":
-					nextSpec = { kind: "cron", expr: activeSpecValue.trim() };
-					break;
-				case "interval": {
-					const seconds = Number(activeSpecValue.trim());
-					if (!Number.isFinite(seconds) || seconds < 1) {
-						setLocalError("Interval must be at least 1 second.");
-						return;
-					}
-					nextSpec = {
-						kind: "interval",
-						everyMs: Math.round(seconds * 1_000),
-						anchorMs: spec.kind === "interval" ? spec.anchorMs : Date.now(),
-					};
-					break;
-				}
-				case "once":
-					nextSpec = { kind: "once", atMs: parseOnceTimestamp(activeSpecValue, activeTz) };
-					break;
-			}
+			const anchorMs = spec.kind === "interval" ? spec.anchorMs : Date.now();
+			nextSpec = specFromDraft(activeKind, activeSpecValue, activeTz, anchorMs);
 		} catch (error) {
 			setLocalError(error instanceof Error ? error.message : String(error));
 			return;
@@ -236,6 +240,101 @@ export function ScheduleSettings({
 				</Text>
 			)}
 			<ErrorLine text={localError ?? action.error} />
+		</Stack>
+	);
+}
+
+/**
+ * Make form for a new `ScheduleKind` thing (**+ New → Schedule** in the Assistant place's Settings): the same timing,
+ * timezone, prompt, and switch rows as `ScheduleSettings`, reported to the make step's frame on every change.
+ */
+export function ScheduleMake({ onState, prefill }: MakeProps<InputOf<typeof ScheduleKind>>) {
+	const { t } = useMessages(messages);
+	const [kind, setKind] = useState<SpecKind>(prefill?.spec?.kind ?? "cron");
+	const [specValue, setSpecValue] = useState(() => (prefill?.spec ? specValueText(prefill.spec) : ""));
+	const [timezone, setTimezone] = useState(
+		() => prefill?.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
+	);
+	const [prompt, setPrompt] = useState(prefill?.prompt ?? "");
+	const [quietIfNothing, setQuietIfNothing] = useState(prefill?.quietIfNothing ?? false);
+	const [flushDigest, setFlushDigest] = useState(prefill?.flushDigest ?? false);
+	const [anchorMs] = useState(() => Date.now());
+
+	useMakeState(onState, () => {
+		if (specValue.trim() === "") return { kind: "missing", line: t("makeMissingTiming") };
+		if (prompt.trim() === "") return { kind: "missing", line: t("makeMissingPrompt") };
+		let spec: ScheduleSpec;
+		try {
+			spec = specFromDraft(kind, specValue, timezone.trim(), anchorMs);
+			validateScheduleSpec(spec, timezone.trim());
+		} catch (error) {
+			return { kind: "missing", line: error instanceof Error ? error.message : String(error) };
+		}
+		return {
+			kind: "ready",
+			input: { spec, timezone: timezone.trim(), prompt, quietIfNothing, flushDigest, enabled: true },
+		};
+	}, [kind, specValue, timezone, prompt, quietIfNothing, flushDigest, anchorMs, t]);
+
+	const specLabel = kind === "cron" ? t("cronExpr") : kind === "interval" ? t("intervalSeconds") : t("onceAt");
+
+	return (
+		<Stack gap="small" data-schedule-make="">
+			<Stack direction="row" gap="xSmall">
+				{(["cron", "interval", "once"] as const).map((option) => (
+					<Button
+						key={option}
+						data-schedule-kind={option}
+						hierarchy={kind === option ? "primary" : "secondary"}
+						onClick={() => {
+							if (option !== kind) setSpecValue("");
+							setKind(option);
+						}}
+					>
+						{option === "cron" ? t("kindCron") : option === "interval" ? t("kindInterval") : t("kindOnce")}
+					</Button>
+				))}
+			</Stack>
+			<Input
+				data-schedule-spec-input=""
+				aria-label={specLabel}
+				placeholder={specLabel}
+				value={specValue}
+				onChange={(event) => setSpecValue(event.currentTarget.value)}
+			/>
+			<Input
+				data-schedule-timezone=""
+				aria-label={t("timezone")}
+				placeholder={t("timezone")}
+				value={timezone}
+				onChange={(event) => setTimezone(event.currentTarget.value)}
+			/>
+			<TextArea
+				data-schedule-prompt-input=""
+				aria-label={t("prompt")}
+				placeholder={t("prompt")}
+				rows={4}
+				value={prompt}
+				onChange={(event) => setPrompt(event.currentTarget.value)}
+			/>
+			<SelectionControlAndLabel
+				control={
+					<Switch.Root data-schedule-quiet="" checked={quietIfNothing} onCheckedChange={setQuietIfNothing}>
+						<Switch.Thumb />
+					</Switch.Root>
+				}
+			>
+				{t("quietIfNothing")}
+			</SelectionControlAndLabel>
+			<SelectionControlAndLabel
+				control={
+					<Switch.Root data-schedule-flush-digest="" checked={flushDigest} onCheckedChange={setFlushDigest}>
+						<Switch.Thumb />
+					</Switch.Root>
+				}
+			>
+				{t("flushDigest")}
+			</SelectionControlAndLabel>
 		</Stack>
 	);
 }
