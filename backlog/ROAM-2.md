@@ -80,4 +80,5 @@ Building the real plugins.
   Evidence: No existing test was deleted, skipped, or weakened; only docs/findings.md was added (commit 4652ab2).
 - [x] User-visible behavior changes are reflected in README.md or docs/ in the same change
   Evidence: Deliverable docs/findings.md committed in 4652ab2 and formatted with Prettier (task check:format passes).
-- [ ] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
+- [x] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
+  Evidence: task security (betterleaks) scanned repo with no leaks found; rg checked docs/findings.md for local paths/hostnames/tokens (clean, uses roam.example.com and 127.0.0.1:8899 placeholders).
