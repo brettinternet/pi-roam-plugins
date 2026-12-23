@@ -50,6 +50,19 @@ This repository holds TypeScript/TSX plugins for [Pi Roam](https://pi.dev/roam)
 - When running individual `node --test` files directly, prefix paths with `./` so Node does
   not misread `.tsx` paths as patterns.
 
+## Backlog
+
+- `backlog/` is this repository's native `bl` task queue (configured in `backlog.yaml`). Read
+  and change tasks only through `mise exec backlog -- bl` (CLI or MCP); never edit task
+  Markdown directly.
+- Run `mise exec backlog -- bl instructions workflow` once per session before changing items.
+- Pick and claim work in one step with one stable session:
+  `mise exec backlog -- bl next --claim --start --session SESSION --json`.
+- Record each criterion's verification with `mise exec backlog -- bl ac ID check N`, then
+  complete with `mise exec backlog -- bl done ID --session SESSION`.
+- This repository is public: never commit real hostnames, domains, tokens, or personal
+  details. Use placeholders such as `roam.example.com`.
+
 ## Git & Worktrees
 
 - Agent-created branches MUST use Worktrunk worktrees under `.worktrees/`; do not create
