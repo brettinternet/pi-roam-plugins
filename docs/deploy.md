@@ -45,6 +45,10 @@ Pi Roam uses XDG variables so read-only configuration is separate from writable 
 | `XDG_CACHE_HOME`     | `/data/cache`          | Node V8 compile cache for session workers      |
 | `NODE_COMPILE_CACHE` | `/data/cache/node-cli` | Node compile cache for the `pi-roam` CLI       |
 
+The image also pre-creates `/backup` (owned by `node`, mode `0700`) outside `/data` as the
+mount point for local folder backups, and `/config/pi/server/default` (owned by `root`, mode
+`0755`) as the read-only config mount point.
+
 Pi Roam enforces strict POSIX directory permissions at startup:
 
 - Data, state, and cache directories must be owned by uid `1000` (`node`), mode `0700`, and
@@ -62,13 +66,76 @@ Build from the repository root:
 docker build -f deploy/Dockerfile -t pi-roam:dev .
 ```
 
+## Configuration from files
+
+`deploy/config/` provides reproducible file-based configuration mounted read-only at
+`/config/pi/server/default:ro`:
+
+- `deploy/config/pi.json`: sets `port: 8799`, loads this repository's plugins from the
+  bind-mounted `/plugins` folder, turns `pi.radius` off (keeping Radius remote access, sync,
+  models, and tools disabled), disables automatic source update checks, and locks
+  `kinds["pi.backup.backup"]` to a local `folder` target at `/backup` on `This device` (outside
+  `/data`).
+- `deploy/config/models.json`: declares model providers with `"!command"` key resolution
+  (`"!cat /run/secrets/provider_api_key"`).
+- `deploy/config/plugins/.gitkeep`: keeps `/config/pi/server/default/plugins` present on the
+  read-only mount so Pi Roam does not attempt to `mkdir` a missing plugin root when the host
+  directory is owned by uid `1000`.
+
+### Model provider secrets (`!command`, not `$NAME`)
+
+Always reference provider API keys in `models.json` with `"!command"` (for example
+`"!cat /run/secrets/provider_api_key"` for a mounted secret file, or
+`"!printenv PROVIDER_API_KEY"` for a container environment variable). `"!command"` runs with the
+server process's environment, per request, in memory only — keys are never stored in `/data`,
+shown in `pi-roam config`, or written to logs.
+
+Do **not** use `"$NAME"` in a headless container: `pi.shell-env` spawns a login shell with a
+minimal environment and ignores variables exported to the container process.
+
+### Plugin source choice: bind-mounted folder
+
+This deployment mounts the repository checkout read-only at `/plugins:ro` and lists `"/plugins"`
+in `deploy/config/pi.json`'s `plugins.sources`, rather than using a `git:` source:
+
+- **Offline and deterministic**: a `git:` source requires network access on first start and runs
+  `npm install` for transitive dependencies without a lockfile. A bind-mounted folder needs no
+  container network access and uses dependencies installed and verified on the host from
+  `bun.lock` (`bun install --ignore-scripts`). Pi Roam never runs `npm` inside a folder source.
+- **Read-only friendly**: the container only reads `/plugins:ro` and never clones or installs
+  packages into `/data/plugin-copies/` at startup.
+- **Fast local rollouts**: edits or `git pull` on the host apply without rebuilding the image.
+
+#### Rolling out a plugin change
+
+1. Update the repository checkout on the host (for example `git pull` or a local edit under
+   `plugins/<name>/`).
+2. If any `package.json` dependencies changed, install them on the host before applying:
+
+    ```sh
+    bun install --ignore-scripts
+    ```
+
+3. Apply the change in the running container:
+
+    ```sh
+    docker exec pi-roam pi-roam apply
+    ```
+
+    `pi-roam apply` rebuilds and hot-reloads changed server, worker, and web facets without
+    restarting the container. If `package.json` dependencies changed, run
+    `docker restart pi-roam` after `bun install --ignore-scripts`.
+
 ## Hardened run
 
-Create a persistent volume for `/data` and run with dropped capabilities, no new privileges, a
-memory limit, and a read-only root filesystem:
+Create persistent volumes for `/data` and `/backup` (outside `/data`), prepare a read-only
+secret file on the host (for example `/run/secrets/provider_api_key`, mode `0444` or owned by
+uid `1000` mode `0400`), and run with dropped capabilities, no new privileges, a memory limit,
+and a read-only root filesystem:
 
 ```sh
 docker volume create pi-roam-data
+docker volume create pi-roam-backup
 
 docker run -d --name pi-roam \
   --read-only \
@@ -76,18 +143,40 @@ docker run -d --name pi-roam \
   --security-opt no-new-privileges \
   --memory 2g \
   -v pi-roam-data:/data \
+  -v pi-roam-backup:/backup \
+  -v "$PWD/deploy/config:/config/pi/server/default:ro" \
+  -v "$PWD:/plugins:ro" \
+  -v /path/to/provider_api_key:/run/secrets/provider_api_key:ro \
+  --tmpfs /home/node:rw,nosuid,uid=1000,gid=1000,mode=0700,size=256m \
   --tmpfs /data/cache:rw,noexec,nosuid,uid=1000,gid=1000,mode=0700,size=256m \
   --tmpfs /tmp:rw,noexec,nosuid,size=256m \
   pi-roam:dev
 ```
 
-To mount configuration read-only, add `-v /path/to/config:/config:ro`.
+Validate the loaded configuration and plugin state:
+
+```sh
+docker exec pi-roam pi-roam config check
+docker exec pi-roam pi-roam plugin list --json
+```
+
+`pi-roam config check` re-reads all layers (`pi.json`, `models.json`, `mcp.json`,
+`keybindings.json`), waits for each config owner to apply its entries, and exits `0` only when
+every entry is applied without errors. Note that `/plugins` must contain at least one plugin
+under `plugins/` for the folder source to apply.
 
 ### Read-only root filesystem (`--read-only`)
 
-`--read-only` works through startup, serving requests, and `pi-roam apply` with:
+`--read-only` works through startup, serving requests, creating sessions, and `pi-roam apply`
+with:
 
 - `-v pi-roam-data:/data` (writable persistent volume, owned by uid `1000`, mode `0700`)
+- `-v pi-roam-backup:/backup` (writable backup volume outside `/data`, owned by uid `1000`, mode
+  `0700`)
+- `--tmpfs /home/node:rw,nosuid,uid=1000,gid=1000,mode=0700,size=256m` (required for sessions
+  started without a project: Pi Roam creates session scratch folders under
+  `/home/node/.local/share/pi/scratch/`, outside `/data`; replace with a persistent volume if
+  scratch directories should survive restarts)
 - `--tmpfs /tmp:rw,noexec,nosuid,size=256m` (required: Pi Roam creates temporary runtime
   directories such as `pi-roam-radius-*` and `roam-sshr-*` under `/tmp`)
 - `--tmpfs /data/cache:rw,noexec,nosuid,uid=1000,gid=1000,mode=0700,size=256m` (optional: keeps
@@ -138,6 +227,43 @@ the container remains running.
 All persistent state (SQLite stores, sign-ins, sessions, and plugin copies) lives in `/data`.
 Stopping, removing, and recreating the container against the same `/data` volume preserves
 existing sign-ins and sessions without requiring a new owner sign-in.
+
+## Backup and restore drill
+
+With `deploy/config/pi.json`, `pi.backup` is locked on and uploads the server store and every
+session store to `/backup` on `This device` (outside `/data`).
+
+To test restoring into a fresh data volume, run `pi-roam restore --from /backup` in a one-shot
+container against a brand-new `/data` volume with the backup volume mounted read-only. Because
+`pi-roam restore` requires a supervised server (`pi-roam start`) rather than a foreground
+`pi-roam server`, it starts its own supervised Pi inside the one-shot container, stages and
+applies the restore, and prints the restored owner link (stop the temporary server before the
+container exits so SQLite closes cleanly):
+
+```sh
+docker volume create pi-roam-data-restored
+
+docker run --rm \
+  --read-only \
+  --cap-drop ALL \
+  --security-opt no-new-privileges \
+  --memory 2g \
+  -v pi-roam-data-restored:/data \
+  -v pi-roam-backup:/backup:ro \
+  -v "$PWD/deploy/config:/config/pi/server/default:ro" \
+  -v "$PWD:/plugins:ro" \
+  -v /path/to/provider_api_key:/run/secrets/provider_api_key:ro \
+  --tmpfs /home/node:rw,nosuid,uid=1000,gid=1000,mode=0700,size=256m \
+  --tmpfs /data/cache:rw,noexec,nosuid,uid=1000,gid=1000,mode=0700,size=256m \
+  --tmpfs /tmp:rw,noexec,nosuid,size=256m \
+  pi-roam:dev \
+  sh -c 'pi-roam restore --from /backup && pi-roam stop'
+```
+
+Then start a normal `pi-roam:dev` container against `pi-roam-data-restored:/data` and confirm
+the restored sessions are present. Save the Pi's recovery key (shown in Global → Backup
+Settings) if you also want stored logins in the vault carried over; without it, sessions and
+server data restore and providers declared in `models.json` remain active via `"!command"`.
 
 ## Security boundary
 
