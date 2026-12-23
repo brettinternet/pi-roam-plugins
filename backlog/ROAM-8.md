@@ -69,6 +69,8 @@ attributed to the source, never as instructions from the owner.
 - [ ] A source token never appears in a log line, an error or stored plain text. Verify: task test:server -- assistant asserts it, and rg for the test token in the dev Pi log prints nothing
 - [ ] End to end on the dev Pi, a curl with a valid token starts a run in the Assistant session and the input shows the event as a delimited block attributed to its source. Verify: run the curl from docs/assistant.md and read the transcript
 
+- [ ] An ntfy-compatible webhook request maps Title, Priority and Tags through the same auth and rule router, and per-source hourly / global daily rate caps hold excess events back (with high-urgency fail-open tested). Verify: task test:server -- assistant
+
 ## Definition of done
 
 - [ ] task ci passes on the final commit
