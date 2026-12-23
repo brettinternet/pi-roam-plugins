@@ -59,6 +59,8 @@ environment).
 - [ ] After a fresh start pi.radius is off (or locked with remote: false) and pi.backup has no Radius target. Verify: Home shows Only on this device before a host name is added, and pi-roam plugin list shows pi.radius off (or pi-roam config check shows the lock active)
 - [ ] docs/deploy.md explains the plugin source choice (pinned git source or mounted folder) and how to roll out a plugin change. Verify: follow it to roll out a one-line change
 
+- [ ] Local folder backup runs and restores cleanly into a fresh data directory. Verify: create a session, confirm backup uploads to the mounted backup folder, then run pi-roam restore --from on a fresh volume and observe the session restored
+
 ## Definition of done
 
 - [ ] task ci passes on the final commit
