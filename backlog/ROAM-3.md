@@ -70,6 +70,7 @@ documented installer downloads from `dl.earendil.com`; the npm package
 - [ ] task ci passes on the final commit
 - [x] Every checked acceptance criterion has evidence naming the verification command and its result
   Evidence: All 6 acceptance criteria have verification commands and observed results recorded against commit cd246a7.
-- [ ] No test was deleted, skipped, or weakened
+- [x] No test was deleted, skipped, or weakened
+  Evidence: No tests deleted, skipped, or weakened; mise exec -- task test passed (4/4 tooling tests).
 - [ ] User-visible behavior changes are reflected in README.md or docs/ in the same change
 - [ ] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
