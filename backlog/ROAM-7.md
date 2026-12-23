@@ -64,7 +64,8 @@ digests. Roam ships no scheduler.
   Evidence: task test:server -- assistant (schedule-eval.test.ts: 6/6 pass across spring-forward and fall-back DST in America/Los_Angeles for cron, interval, and one-shot)
 - [x] A due schedule sends exactly one input even when the timer fires twice for the same due time. Verify: task test:server -- assistant
   Evidence: task test:server -- assistant (scheduler.test.ts: concurrent + sequential duplicate ticks for same dueAt sent 1 AssistantInput entry)
-- [ ] After downtime spanning several occurrences, only the latest missed one fires, once, at start. Verify: task test:server -- assistant
+- [x] After downtime spanning several occurrences, only the latest missed one fires, once, at start. Verify: task test:server -- assistant
+  Evidence: task test:server -- assistant (scheduler.test.ts: restart + downtime spanning 5 occurrences fired only the latest missed occurrence once and advanced nextRunAt)
 - [ ] A disabled schedule never fires, and the timer stops on Apply and shutdown. Verify: task test:server -- assistant (including the hot-swap probe)
 - [ ] The assistant creates, lists and removes reminders through its tools, and each shows in Settings where the owner can edit or disable it. Verify: on the dev Pi ask to be reminded in two minutes, see the reminder in Settings, and see the input arrive in the minute it is due
 
