@@ -13,12 +13,23 @@ import { waitFor } from "@testing-library/dom";
 import {
 	AssistantInput,
 	type AssistantInputData,
+	type EventAction,
+	EventRouterKind,
+	type EventRule,
+	EventSourceKind,
+	type QuietHoursConfig,
 	ScheduleKind,
 	type ScheduleLastRun,
 	SchedulerKind,
 	type ScheduleSpec,
 	type ScheduleUpdateInput,
 } from "../contract.ts";
+import {
+	EVENT_ROUTER_SETTINGS_READ,
+	EVENT_SOURCE_SETTINGS_READ,
+	EventRouterSettings,
+	EventSourceSettings,
+} from "../event-settings.tsx";
 import {
 	SCHEDULE_SETTINGS_READ,
 	SCHEDULER_SETTINGS_READ,
@@ -32,6 +43,8 @@ const session = ids.workspace("assistant-session") as SessionId;
 const conversation = "1" as ConversationKey;
 const scheduleId = ids.thing("sched-1", ScheduleKind);
 const schedulerId = ids.thing("scheduler-1", SchedulerKind);
+const eventSourceId = ids.thing("source-1", EventSourceKind);
+const eventRouterId = ids.thing("router-1", EventRouterKind);
 const NO_ROUTE = { value: undefined, inner: [], go: () => {}, replace: () => {} };
 
 function RenderedEntry({ data }: { readonly data: AssistantInputData }) {
@@ -72,6 +85,34 @@ function RenderedSchedulerSettings() {
 			readOnly={false}
 			route={NO_ROUTE}
 			thing={schedulerId}
+			workspace={pi}
+		/>
+	) : null;
+}
+
+function RenderedEventSourceSettings() {
+	const hold = useThing(EventSourceKind, pi, eventSourceId, EVENT_SOURCE_SETTINGS_READ);
+	return hold.kind === "ready" ? (
+		<EventSourceSettings
+			held={hold.held}
+			kept={null}
+			readOnly={false}
+			route={NO_ROUTE}
+			thing={eventSourceId}
+			workspace={pi}
+		/>
+	) : null;
+}
+
+function RenderedEventRouterSettings() {
+	const hold = useThing(EventRouterKind, pi, eventRouterId, EVENT_ROUTER_SETTINGS_READ);
+	return hold.kind === "ready" ? (
+		<EventRouterSettings
+			held={hold.held}
+			kept={null}
+			readOnly={false}
+			route={NO_ROUTE}
+			thing={eventRouterId}
 			workspace={pi}
 		/>
 	) : null;
@@ -124,6 +165,7 @@ describe("ScheduleSettings", () => {
 		const timezone = standInValue<string>("America/Los_Angeles");
 		const prompt = standInValue<string>("Morning briefing.");
 		const quiet = standInValue<boolean>(true);
+		const flushDigest = standInValue<boolean>(false);
 		const enabled = standInValue<boolean>(true);
 		const nextRunAt = standInValue<number | null>(Date.parse("2026-03-08T15:00:00Z"));
 		const lastRun = standInValue<ScheduleLastRun | null>({
@@ -150,6 +192,7 @@ describe("ScheduleSettings", () => {
 						timezone: () => timezone.watch(self),
 						prompt: () => prompt.watch(self),
 						quietIfNothing: () => quiet.watch(self),
+						flushDigest: () => flushDigest.watch(self),
 						enabled: () => enabled.watch(self),
 						nextRunAt: () => nextRunAt.watch(self),
 						lastRun: () => lastRun.watch(self),
@@ -237,6 +280,147 @@ describe("SchedulerSettings", () => {
 		await page.user.tab();
 		await waitFor(() => assert.equal(dailyCap.value, 10));
 		await waitFor(() => assert.equal(document.querySelector("[data-scheduler-cap-reached]"), null));
+		assert.deepEqual(page.errors, []);
+	});
+});
+
+describe("EventSourceSettings", () => {
+	it("generates a bearer token once and updates cooldown", async () => {
+		const slug = standInValue<string>("monitor");
+		const enabled = standInValue<boolean>(true);
+		const cooldownSeconds = standInValue<number>(0);
+		const hasToken = standInValue<boolean>(false);
+		const tokenUpdatedAt = standInValue<number | null>(null);
+		const lastEventAt = standInValue<number | null>(null);
+		const sentThisHour = standInValue<number>(0);
+
+		page = await pageStandIns(
+			{
+				tree: {
+					workspace: pi,
+					kind: ids.kind("pi.things.pi"),
+					name: "Root",
+					things: [{ thing: eventSourceId, kind: EventSourceKind.name, name: "Monitor", ticks: ["read", "edit"] }],
+				},
+				builtIns: ["things", "transcript", "mentions", "preferences"],
+				facets: [{ name: "brettinternet.assistant", facet: webFacet }],
+				serve: [
+					standIn(EventSourceKind, ({ self }) => ({
+						slug: () => slug.watch(self),
+						enabled: () => enabled.watch(self),
+						cooldownSeconds: () => cooldownSeconds.watch(self),
+						hasToken: () => hasToken.watch(self),
+						tokenUpdatedAt: () => tokenUpdatedAt.watch(self),
+						lastEventAt: () => lastEventAt.watch(self),
+						sentThisHour: () => sentThisHour.watch(self),
+						update: async (patch) => {
+							if (patch.slug !== undefined) slug.set(patch.slug);
+							if (patch.enabled !== undefined) enabled.set(patch.enabled);
+							if (patch.cooldownSeconds !== undefined) cooldownSeconds.set(patch.cooldownSeconds);
+							return null;
+						},
+						rotateToken: async () => {
+							hasToken.set(true);
+							tokenUpdatedAt.set(Date.now());
+							return { token: "example-placeholder-token" };
+						},
+						revokeToken: async () => {
+							hasToken.set(false);
+							return null;
+						},
+					})),
+				],
+			},
+			context,
+		);
+
+		page.render(<RenderedEventSourceSettings />);
+		await waitFor(() => assert.ok(document.querySelector("[data-event-source-settings]") !== null));
+		assert.equal(
+			document.querySelector("[data-event-source-token-status]")?.getAttribute("data-event-source-token-status"),
+			"missing",
+		);
+
+		await page.user.click(document.querySelector<HTMLButtonElement>("[data-event-source-rotate]")!);
+		await waitFor(() => assert.ok(document.querySelector("[data-event-source-token-reveal]") !== null));
+		assert.equal(
+			document.querySelector("[data-event-source-token-status]")?.getAttribute("data-event-source-token-status"),
+			"present",
+		);
+
+		const cooldownInput = document.querySelector<HTMLInputElement>("[data-event-source-cooldown-input]")!;
+		await page.user.clear(cooldownInput);
+		await page.user.type(cooldownInput, "120");
+		await page.user.click(document.querySelector<HTMLButtonElement>("[data-event-source-save]")!);
+		await waitFor(() => assert.equal(cooldownSeconds.value, 120));
+		assert.deepEqual(page.errors, []);
+	});
+});
+
+describe("EventRouterSettings", () => {
+	it("lets the owner add a routing rule and update rate caps", async () => {
+		const rules = standInValue<EventRule[]>([]);
+		const defaultAction = standInValue<EventAction>("immediate");
+		const quietHours = standInValue<QuietHoursConfig>({
+			enabled: false,
+			start: "22:00",
+			end: "07:00",
+			timezone: "UTC",
+		});
+		const maxPerSourcePerHour = standInValue<number>(20);
+		const maxTotalPerDay = standInValue<number>(100);
+		const failOpenHighUrgency = standInValue<boolean>(true);
+		const sentToday = standInValue<number>(3);
+		const dayKey = standInValue<string>("2026-12-23");
+		const queuedCount = standInValue<number>(2);
+
+		page = await pageStandIns(
+			{
+				tree: {
+					workspace: pi,
+					kind: ids.kind("pi.things.pi"),
+					name: "Root",
+					things: [{ thing: eventRouterId, kind: EventRouterKind.name, name: "Events", ticks: ["read", "edit"] }],
+				},
+				builtIns: ["things", "transcript", "mentions", "preferences"],
+				facets: [{ name: "brettinternet.assistant", facet: webFacet }],
+				serve: [
+					standIn(EventRouterKind, ({ self }) => ({
+						rules: () => rules.watch(self),
+						defaultAction: () => defaultAction.watch(self),
+						quietHours: () => quietHours.watch(self),
+						maxPerSourcePerHour: () => maxPerSourcePerHour.watch(self),
+						maxTotalPerDay: () => maxTotalPerDay.watch(self),
+						failOpenHighUrgency: () => failOpenHighUrgency.watch(self),
+						sentToday: () => sentToday.watch(self),
+						dayKey: () => dayKey.watch(self),
+						queuedCount: () => queuedCount.watch(self),
+						update: async (patch) => {
+							if (patch.rules !== undefined) rules.set(patch.rules);
+							if (patch.defaultAction !== undefined) defaultAction.set(patch.defaultAction);
+							if (patch.quietHours !== undefined) quietHours.set(patch.quietHours);
+							if (patch.maxPerSourcePerHour !== undefined) maxPerSourcePerHour.set(patch.maxPerSourcePerHour);
+							if (patch.maxTotalPerDay !== undefined) maxTotalPerDay.set(patch.maxTotalPerDay);
+							if (patch.failOpenHighUrgency !== undefined) failOpenHighUrgency.set(patch.failOpenHighUrgency);
+							return null;
+						},
+					})),
+				],
+			},
+			context,
+		);
+
+		page.render(<RenderedEventRouterSettings />);
+		await waitFor(() => assert.ok(document.querySelector("[data-event-router-settings]") !== null));
+		assert.ok(document.querySelector("[data-event-router-usage]")?.textContent?.includes("2 queued in digest"));
+
+		await page.user.click(document.querySelector<HTMLButtonElement>("[data-event-rule-add]")!);
+		const hourlyInput = document.querySelector<HTMLInputElement>("[data-event-cap-hourly]")!;
+		await page.user.clear(hourlyInput);
+		await page.user.type(hourlyInput, "5");
+		await page.user.click(document.querySelector<HTMLButtonElement>("[data-event-router-save]")!);
+		await waitFor(() => assert.equal(rules.value.length, 1));
+		assert.equal(maxPerSourcePerHour.value, 5);
 		assert.deepEqual(page.errors, []);
 	});
 });

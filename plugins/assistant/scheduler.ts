@@ -5,7 +5,7 @@
 import { type Ctx, type FacetHost, type PiRoamPrincipal, until, Workspace } from "@earendil-works/pi-roam/v1";
 import { ServerRuntime } from "@earendil-works/pi-roam/v1/server";
 import { SessionControl } from "@earendil-works/pi-roam/v1/sessions";
-import { Assistant, type ScheduledRunEvent, Scheduler } from "./contract.server.ts";
+import { Assistant, EventIngest, type ScheduledRunEvent, Scheduler } from "./contract.server.ts";
 import {
 	NO_REPLY_TOKEN,
 	QUIET_IF_NOTHING_INSTRUCTION,
@@ -64,7 +64,16 @@ export function serveScheduler(host: FacetHost<PiRoamPrincipal>): void {
 					const ws = await root.get(Workspace, { workspace: session });
 					const activity = ws.activity;
 
-					if (activity === undefined) {
+					const sendInput = async (): Promise<boolean> => {
+						if (run.flushDigest) {
+							const ingest = await root.get(EventIngest, {});
+							const flushed = await ingest.flushDigest({ requestId: run.requestId, prompt: promptText }, root);
+							if (!flushed.sent) {
+								outcome = "suppressed";
+								return false;
+							}
+							return true;
+						}
 						await assistant.send(
 							{
 								text: promptText,
@@ -74,21 +83,19 @@ export function serveScheduler(host: FacetHost<PiRoamPrincipal>): void {
 							},
 							root,
 						);
+						return true;
+					};
+
+					if (activity === undefined) {
+						await sendInput();
 						return;
 					}
 
 					const watch = await activity.watch(root);
 					try {
 						const before = (watch.value.summary as ActivitySummary | null)?.answeredAt ?? 0;
-						await assistant.send(
-							{
-								text: promptText,
-								requestId: run.requestId,
-								source: run.name || "Schedule",
-								whenBusy: "followUp",
-							},
-							root,
-						);
+						const sent = await sendInput();
+						if (!sent) return;
 						await until(
 							activity,
 							(current) => {

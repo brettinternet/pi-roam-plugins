@@ -13,6 +13,7 @@ export const SCHEDULE_SETTINGS_READ = [
 	"timezone",
 	"prompt",
 	"quietIfNothing",
+	"flushDigest",
 	"enabled",
 	"nextRunAt",
 	"lastRun",
@@ -51,7 +52,7 @@ export function ScheduleSettings({
 	held,
 	readOnly,
 }: ThingSettingsProps<typeof ScheduleKind, typeof SCHEDULE_SETTINGS_READ>) {
-	const { spec, timezone, prompt, quietIfNothing, enabled, nextRunAt, lastRun } = held.data;
+	const { spec, timezone, prompt, quietIfNothing, flushDigest, enabled, nextRunAt, lastRun } = held.data;
 	const edit = readOnly ? undefined : held.can.edit;
 	const action = useAction(held);
 	const { t } = useMessages(messages);
@@ -203,6 +204,21 @@ export function ScheduleSettings({
 						}
 					>
 						{t("quietIfNothing")}
+					</SelectionControlAndLabel>
+
+					<SelectionControlAndLabel
+						control={
+							<Switch.Root
+								data-schedule-flush-digest=""
+								checked={flushDigest}
+								disabled={action.pending}
+								onCheckedChange={(checked) => action.run((ctx) => edit.update({ flushDigest: checked }, ctx))}
+							>
+								<Switch.Thumb />
+							</Switch.Root>
+						}
+					>
+						{t("flushDigest")}
 					</SelectionControlAndLabel>
 
 					<Button data-schedule-save="" disabled={!dirty} pending={action.pending} onClick={save}>

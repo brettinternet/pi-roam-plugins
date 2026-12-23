@@ -19,7 +19,10 @@ On a fresh Pi (at server startup or Apply), `brettinternet.assistant` idempotent
 4. **Scheduler settings** (`brettinternet.assistant.scheduler`, named `Scheduler`, fixed in the
    Assistant place) exposing the configurable daily automated send cap (default `50` sends per UTC
    day) and live cap-reached state in **Settings**.
-5. **Tool lockdown** scoped strictly to the Assistant place:
+5. **Event router settings** (`brettinternet.assistant.event-router`, named `Events`, fixed in the
+   Assistant place) managing ordered event routing rules (`immediate`, `digest`, `drop`), quiet
+   hours, and per-source hourly / global daily rate caps.
+6. **Tool lockdown** scoped strictly to the Assistant place:
     - `pi.tools.coding` override with all coding switches (`read`, `write`, `edit`, `bash`,
       `manage`) disabled.
     - `pi.terminals.tools` override with all terminal switches (`open`, `send`, `read`, `capture`,
@@ -68,12 +71,30 @@ place or session:
   `__read`, and `__update`. Listing and removal use Pi Roam's built-in
   `pi__things__workspace__things` and `pi__things__workspace__remove` tools.
 
+## Authenticated event ingestion
+
+See `docs/assistant.md` for full setup instructions and `curl` examples.
+
+- **Endpoints:** `POST /x/brettinternet.assistant/events` (JSON) and
+  `POST /x/brettinternet.assistant/ntfy/:topic` (ntfy-compatible webhook), both `public: true` /
+  `crossSite: true` with a 16 KiB body limit.
+- **Vault-backed tokens:** Each `brettinternet.assistant.event-source` thing generates a 256-bit
+  bearer token stored encrypted in Pi Roam's Secrets vault, looked up by SHA-256 digest and
+  compared in constant time via `withSecret`.
+- **Deterministic routing:** First-match rules (`immediate`, `digest`, `drop`), per-source
+  cooldown, IANA-timezone quiet hours, and `maxPerSourcePerHour` / `maxTotalPerDay` rate caps
+  (with optional `failOpenHighUrgency`).
+- **Digest queue:** Queued and held events flush as one delimited input when a `flushDigest: true`
+  schedule fires (sending nothing when the queue is empty).
+- **Untrusted framing:** Events are delivered inside `<external_event ...>...</external_event>`
+  blocks attributed to their source, with closing tags neutralized.
+
 ## Server API
 
-Other server plugins import `Assistant` and `Scheduler` from
+Other server plugins import `Assistant`, `Scheduler`, and `EventIngest` from
 `@brettinternet/pi-roam-assistant/contract.server`:
 
-- `Assistant.seeded`: `{ place, session, persona, scheduler } | null`
+- `Assistant.seeded`: `{ place, session, persona, scheduler, eventRouter } | null`
 - `Assistant.ensureSeeded({}, ctx)`: idempotently ensures the seeded resources exist
 - `Assistant.send({ text, requestId, source?, whenBusy? }, ctx)`: thin wrapper over
   `SessionControl.send` authoring inputs as `{ kind: "plugin", plugin: "brettinternet.assistant" }`,
@@ -83,3 +104,5 @@ Other server plugins import `Assistant` and `Scheduler` from
 - `Scheduler.ran`: event emitted on each settled scheduled run (`sent`, `suppressed`, `failed`, or
   `cap_reached`)
 - `Scheduler.tick({ nowMs? }, ctx)`: evaluates and runs due schedules at `nowMs`
+- `EventIngest.flushDigest({ requestId?, prompt? }, ctx)`: drains the digest queue and sends one
+  delimited input (sending nothing when empty)

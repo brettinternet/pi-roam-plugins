@@ -4,13 +4,29 @@
 import { defineFacet, Translations } from "@earendil-works/pi-roam/v1";
 import {
 	AutoAwesomeIcon,
+	BoltIcon,
 	CalendarMonthIcon,
+	CallSplitIcon,
 	thingPage,
 	useMessages,
 	workspacePage,
 } from "@earendil-works/pi-roam/v1/web";
 import { type EntryRendererProps, entryRenderer } from "@earendil-works/pi-roam/v1/web/transcript";
-import { AssistantInput, type AssistantInputData, AssistantPlace, ScheduleKind, SchedulerKind } from "./contract.ts";
+import {
+	AssistantInput,
+	type AssistantInputData,
+	AssistantPlace,
+	EventRouterKind,
+	EventSourceKind,
+	ScheduleKind,
+	SchedulerKind,
+} from "./contract.ts";
+import {
+	EVENT_ROUTER_SETTINGS_READ,
+	EVENT_SOURCE_SETTINGS_READ,
+	EventRouterSettings,
+	EventSourceSettings,
+} from "./event-settings.tsx";
 import { messages } from "./messages.ts";
 import {
 	SCHEDULE_SETTINGS_READ,
@@ -36,6 +52,18 @@ export default defineFacet((_host, self) => {
 		icon: CalendarMonthIcon,
 		views: [],
 		settings: { component: SchedulerSettings, read: SCHEDULER_SETTINGS_READ },
+	});
+	thingPage(self, EventSourceKind, {
+		title: messages.message("eventSourceTitle"),
+		icon: BoltIcon,
+		views: [],
+		settings: { component: EventSourceSettings, read: EVENT_SOURCE_SETTINGS_READ },
+	});
+	thingPage(self, EventRouterKind, {
+		title: messages.message("eventRouterTitle"),
+		icon: CallSplitIcon,
+		views: [],
+		settings: { component: EventRouterSettings, read: EVENT_ROUTER_SETTINGS_READ },
 	});
 	entryRenderer(self, AssistantInput, AssistantInputBody);
 	self.contribute(Translations, messages.translations);
