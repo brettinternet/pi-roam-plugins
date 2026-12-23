@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Tools
+/Taskfile.yaml
+/Taskfile.yml
+/.task/
+mise.local.toml
+mise.*.local.toml
+
+# Git worktrees
+/.worktrees/
+!/.worktreeinclude
+
+# AI
+.claude/settings.local.json
+.opencode/
+CLAUDE.local.md
+GEMINI.local.md
+AGENTS.local.md
+
+# Logs and scratch files
+*.log
+*.tmp-*
+
+# System
+.DS_Store

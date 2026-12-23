@@ -1,0 +1,4 @@
+# Copy-on-write on supported filesystems; full-copy fallback elsewhere.
+/node_modules/
+
+# Never copy .env*, secrets, PID files, build output, or test results.
