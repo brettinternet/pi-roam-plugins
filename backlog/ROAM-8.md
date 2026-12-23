@@ -1,11 +1,11 @@
 ---
 id: ROAM-8
 title: Accept authenticated events from sources and route them by rules
-status: in-progress
+status: done
 labels: [assistant]
 blocked_by: [ROAM-6, ROAM-7]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T18:36:18Z
+updated: 2026-12-23T18:36:19Z
 ---
 
 ### Why
