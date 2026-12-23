@@ -5,20 +5,22 @@ status: todo
 labels: [chat]
 blocked_by: [ROAM-1]
 created: 2026-12-23T05:17:34Z
-updated: 2026-12-23T05:17:34Z
+updated: 2026-12-23T05:33:30Z
 ---
 
 ### Why
 
 Besides the long-lived assistant, I want throwaway conversations the way a normal LLM
 chat works: open, ask, forget. Roam's built-in apps are Home and Coding, and a session
-without a folder works in the server user's home folder with the coding tools on.
+started without a project ("Work without a project") runs in a scratch folder with
+coding and terminal tools on.
 
 ### Scope
 
-- Try the built-in route first: a "Chat" place with the coding tools disabled and
-  session defaults set (model, thinking level), where a new session is one action
-  away. Use it from a phone for a few days.
+- Try the built-in route first: a "Chat" place with both `pi.tools.coding` and
+  `pi.terminals.tools` disabled (or `This device` disabled there) and session defaults
+  set (model, thinking level), where a new session is one action away. Use it from a
+  phone for a few days.
 - Record the friction in `docs/findings.md`: taps from Home Screen to first token,
   what a new session is named, how old sessions are archived or cleaned up, whether
   memory (ROAM-10) should apply here, what the phone layout gets wrong for chat.
@@ -32,7 +34,7 @@ Building the app plugin.
 ### References
 
 - Roam `plugins/coding/README.md`, `plugins/sessions/README.md`
-- Roam `plugins/tools/README.md` (Disable here), `docs/apps.md`
+- Roam `plugins/tools/README.md` (Disable here), `plugins/terminals/README.md`, `docs/apps.md`
 
 ## Acceptance criteria
 
