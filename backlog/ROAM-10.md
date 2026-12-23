@@ -5,7 +5,7 @@ status: todo
 labels: [assistant]
 blocked_by: [ROAM-2]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T06:27:48Z
+updated: 2026-12-23T16:48:42Z
 ---
 
 ### Why
@@ -81,3 +81,7 @@ a migration and a test that opens the old store (`docs/data.md`).
 - [ ] No test was deleted, skipped, or weakened
 - [ ] User-visible behavior changes are reflected in README.md or docs/ in the same change
 - [ ] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
+
+## Notes
+
+ROAM-2 findings (docs/findings.md): (Q4) Confirmed third-party server facets can read ServerRuntime.dataDir and open/reopen a derived node:sqlite DatabaseSync FTS5 index at join(dataDir, 'server', '<name>.sqlite') via self.open(start, stop) (WAL + busy_timeout) across Apply with zero locking errors. Use Chord tables as authoritative backup-covered storage and a rebuildable sidecar FTS5 index for recall search.
