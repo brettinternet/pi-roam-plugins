@@ -6,7 +6,7 @@ priority: high
 labels: [assistant]
 blocked_by: [ROAM-6]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T05:33:29Z
+updated: 2026-12-23T06:26:56Z
 ---
 
 ### Why
@@ -17,12 +17,17 @@ digests. Roam ships no scheduler.
 ### Scope
 
 - A schedule kind in `plugins/assistant`: each schedule is a thing (cron expression,
-  fixed interval, or one-shot time; IANA timezone; the prompt to run; on/off) that the
-  owner can see and edit in Settings.
+  fixed interval, or one-shot time; IANA timezone; the prompt to run; `quietIfNothing`
+  flag; on/off) that the owner can see and edit in Settings.
+- Support `NO_REPLY` quiet suppression for `quietIfNothing` schedules: instruct the
+  agent to reply with exact `NO_REPLY` when nothing needs attention, and mark that run
+  suppressed so ROAM-9 sends no doorbell.
 - A server-facet timer over the plugin's store that fires due schedules through the
   ROAM-6 send function. `requestId` is derived from the schedule and its due time, so
   a retry or a second timer never sends twice.
 - Missed runs after downtime: fire the latest missed occurrence once, skip older ones.
+- Runaway guard: enforce a configurable daily cap on automated scheduled sends so a
+  misconfigured schedule cannot burn model credits overnight.
 - Agent tools so the assistant can create, list and remove its own reminders ("remind
   me at 5 to call the dentist"). Follow Roam's `docs/harness.md` convention: if each
   schedule is a thing, `pi__things__workspace__things` and `__remove` already handle
@@ -44,6 +49,8 @@ digests. Roam ships no scheduler.
 - Restart catch-up fires exactly one missed occurrence. Failure caught: a burst of
   stale reminders after downtime.
 - A duplicate fire for the same due time sends once. Failure caught: double messages.
+- Daily send cap trips cleanly and logs/surfaces a status notice rather than firing
+  unboundedly. Failure caught: runaway overnight model spend.
 
 ### References
 
