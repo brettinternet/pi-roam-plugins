@@ -72,5 +72,6 @@ the private homelab repository.
   Evidence: ACs 1-5 each record the verification command and observed output; AC 6 remains unchecked as the Human homelab/cellular check
 - [x] No test was deleted, skipped, or weakened
   Evidence: No tests were deleted, skipped, or weakened
-- [ ] User-visible behavior changes are reflected in README.md or docs/ in the same change
+- [x] User-visible behavior changes are reflected in README.md or docs/ in the same change
+  Evidence: docs/deploy.md documents deploy/compose.example.yaml, deploy/Caddyfile, deploy/loopback-bridge.mjs, X25519MLKEM768 verification, loopback owner-link bootstrap, phone Sign in another device + Home Screen install, and Radius-off verification
 - [ ] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
