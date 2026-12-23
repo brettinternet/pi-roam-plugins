@@ -55,7 +55,8 @@ environment).
 
 - [x] A container started with only deploy/config mounted read-only (via XDG_CONFIG_HOME or /etc/pi) and its secret wired comes up with this repository's plugins loaded. Verify: docker exec CONTAINER pi-roam plugin list --json lists a plugin from this repository as on
   Evidence: Verified on commit d4a9fd3: started pi-roam:dev with --read-only, deploy/config mounted at /config/pi/server/default:ro, scaffolded repo plugin checkout at /plugins:ro, and secret at /run/secrets/provider_api_key:ro; docker exec roam4-probe pi-roam plugin list --json listed brettinternet.sample with origin='yours', switch.on=true, state='loaded'.
-- [ ] The config validates. Verify: docker exec CONTAINER pi-roam config check exits 0
+- [x] The config validates. Verify: docker exec CONTAINER pi-roam config check exits 0
+  Evidence: Verified on commit d4a9fd3: docker exec roam4-probe pi-roam config check exited 0 with all entries applied (/port 8799, /kinds/pi.backup.backup/value & lock, /plugins/sources /plugins, /plugins/updateChecks false, /plugins/off/0 pi.radius, and models.json /providers/anthropic).
 - [ ] A model provider declared in models.json answers in a new session with its key resolved via !command (secret file or container env), and the key value appears in no tracked file and no log. Verify: send a message and get an answer; rg for the key value in the repository and the server log prints nothing
 - [ ] After a fresh start pi.radius is off (or locked with remote: false) and pi.backup has no Radius target. Verify: Home shows Only on this device before a host name is added, and pi-roam plugin list shows pi.radius off (or pi-roam config check shows the lock active)
 - [ ] docs/deploy.md explains the plugin source choice (pinned git source or mounted folder) and how to roll out a plugin change. Verify: follow it to roll out a one-line change
