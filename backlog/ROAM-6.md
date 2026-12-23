@@ -6,7 +6,7 @@ priority: high
 labels: [assistant]
 blocked_by: [ROAM-2]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T05:33:28Z
+updated: 2026-12-23T06:26:56Z
 ---
 
 ### Why
@@ -19,9 +19,9 @@ the personal assistant, with a persona and without a shell.
 - Scaffold `plugins/assistant` (`task plugin:new`).
 - On a fresh Pi the plugin seeds one private "Assistant" place with one session, once,
   owned by the Pi's owner. Seeding is idempotent across Apply and restart.
-- A persona text (owner-editable in Settings) rendered as a prompt section in that
-  session only. The text must change only when its content does, so the provider's
-  prompt cache holds.
+- Persona text via Roam's built-in `pi.prompt.instructions`: seed one instructions thing
+  at the Assistant place (owner-editable live in Settings, rendered as a cache-stable
+  prompt section in that place only), instead of building a custom persona Settings UI.
 - Disable both coding tools (`pi.tools.coding`: read, write, edit, bash) and terminal
   tools (`pi.terminals.tools`) at the Assistant place (or disable `This device` there).
   Keep the Private session's default `replies`-only `pi.agent-to-agent` inbox (or
@@ -36,7 +36,8 @@ the personal assistant, with a persona and without a shell.
 
 ROAM-2 questions 1 and 6 decide the details. `pi.docs` installs its `identity` section
 globally via `HarnessPlugins` (`plugins/docs/worker.ts`) and cannot be switched off
-per place, so record what the persona prompt section can and cannot override beside it.
+per place, so record what the seeded `pi.prompt.instructions` persona can and cannot
+override beside it.
 
 ### Out of scope
 
