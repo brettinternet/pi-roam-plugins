@@ -6,6 +6,7 @@
 *.json
 *.jsonc
 .worktrees/
+.pi-dev/
 node_modules/
 # bl owns backlog item formatting.
 backlog/

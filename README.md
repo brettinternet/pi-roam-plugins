@@ -40,6 +40,29 @@ Each plugin lives in `plugins/<folder>/` with its own `package.json` (Layout E),
 matches its own `plugin.json` version/description, exports only its `contract*.ts` files,
 and can declare its own non-host dependencies or publish independently.
 
+## Local dev Pi
+
+Run a throwaway Pi Roam instance backed by the repository's pinned `@earendil-works/pi-roam`
+binary. All state lives under gitignored `.pi-dev/` on port `8899` (never colliding with a
+default Pi on `8799`; override with `ROAM_DEV_DIR` / `ROAM_DEV_PORT`):
+
+```sh
+task roam:start    # Start the dev Pi, print an owner link, and register plugins/<name>/ sources
+task roam:status   # Check port, pid, supervisor, and version
+task roam:login    # Print a fresh one-time owner sign-in link for the running dev Pi
+task roam:apply    # Register new plugins/<name>/ folders and hot-reload pending edits
+task roam:stop     # Stop the dev Pi and its workers
+```
+
+1. Run `task roam:start` and open the printed owner link in your browser.
+2. On first run, sign a model provider in on **Home** so new sessions can answer messages.
+3. Scaffold or edit a plugin under `plugins/<name>/`, then run `task roam:apply` and reload
+   the page to see the change without restarting the server.
+
+> Note: Pi Roam verifies that `.pi-dev/` and every ancestor directory above it are owned by
+> you (or `root`) and not group- or world-writable (`chmod 755` any `0777` parent directory
+> if startup refuses `.pi-dev/pi.json`).
+
 ## Install in Pi Roam
 
 Load this local repository into a running Pi Roam instance (edits are watched; run
@@ -73,7 +96,10 @@ task check:format            # Prettier on YAML and Markdown
 task security                # Betterleaks secret scan across Git history
 task test:server -- <name>   # Node 26 server tests (kindServer + /v1/testing/register)
 task test:page -- <name>     # Page stand-in tests (jsdom + React + /v1/testing/page)
-task test:tooling            # Commit-hook and scaffold end-to-end tests
+task test:tooling            # Commit-hook, scaffold, and dev-Pi end-to-end tests
+task roam:start              # Start local dev Pi (.pi-dev/, port 8899)
+task roam:apply              # Register new plugins and hot-reload pending edits
+task roam:stop               # Stop local dev Pi
 task fix                     # Auto-format Biome + Prettier
 task ci                      # Full local & CI gate (security + check + test)
 ```

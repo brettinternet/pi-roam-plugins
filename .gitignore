@@ -5,6 +5,7 @@ node_modules/
 /Taskfile.yaml
 /Taskfile.yml
 /.task/
+/.pi-dev
 mise.local.toml
 mise.*.local.toml
 
