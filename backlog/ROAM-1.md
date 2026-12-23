@@ -60,7 +60,7 @@ Sign a model provider in on the dev Pi's Home first run. Later items need a mode
 - [x] Every checked acceptance criterion has evidence naming the verification command and its result
   Evidence: ACs 1-5 each record the exact verification command and observed result on commit 1948c03; AC 6 is intentionally left unchecked for supervisor live provider reply on main.
 - [x] No test was deleted, skipped, or weakened
-  Evidence: mise exec -- task test:tooling exited 0 with 5/5 tests passing (added dev-pi e2e suite; no tests deleted, skipped, or weakened).
+  Evidence: mise exec -- task test:tooling exited 0 with 6/6 tests passing on 1948c03 (added .env.local -> models.json test; no test deleted, skipped, or weakened).
 - [x] User-visible behavior changes are reflected in README.md or docs/ in the same change
   Evidence: README.md updated in commit 5ce3497 with Local dev Pi section documenting roam:start, roam:status, roam:login, roam:apply, roam:stop, .pi-dev/, and port 8899.
 - [x] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
