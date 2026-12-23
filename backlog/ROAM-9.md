@@ -6,7 +6,7 @@ priority: high
 labels: [assistant, needs-human]
 blocked_by: [ROAM-6]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T05:17:33Z
+updated: 2026-12-23T05:33:29Z
 ---
 
 ### Why
@@ -17,14 +17,18 @@ notification, and its service worker is base-owned with no plugin extension poin
 
 ### Scope
 
-- After a run started by ROAM-6's send function finishes, the server facet reads the
-  final answer (`SessionControl.answer`) and notifies the owner through one outbound
-  HTTPS notifier.
+- `SessionControl.send` returns on submit without awaiting the run, so observe run
+  completion for proactive runs started by ROAM-6's send function (e.g. watching
+  `SessionWorkspace` facts `run`/`answeredAt` or `AgentKind`), then read the final
+  answer (`SessionControl.answer`) and notify the owner through one outbound HTTPS
+  notifier.
 - Default payload is content-free: a short fixed line plus a deep link to the
-  Assistant session at the Pi's public address. Including the answer text is an
-  explicit opt-in setting.
-- Suppress the doorbell while the owner has the Assistant session open, if presence
-  is readable from server code. Otherwise record that it is not.
+  Assistant session at the Pi's public address (from the server `PublicAddresses`
+  registry). Including the answer text is an explicit opt-in setting.
+- Suppress the doorbell while the owner has the Assistant session open by reading
+  `SessionPresence` (`@earendil-works/pi-roam/v1/sessions`, whose `bySession` ignores
+  non-person holds) if server admission allows it (verified in ROAM-2 Q8); otherwise
+  record that it is not readable from server code.
 - Delivery failures retry with backoff and are visible in Settings. They never block
   or fail the run.
 - The notifier credential is kept in the secrets vault.
@@ -51,7 +55,7 @@ Build one. Do not add a notifier abstraction until a second one is actually want
 ### References
 
 - Roam `docs/sessions.md` ("Server code and a session")
-- Roam `plugins/public-address/README.md`
+- Roam `plugins/sessions/presence.ts`, `plugins/public-address/README.md`
 
 ## Acceptance criteria
 
