@@ -58,7 +58,8 @@ Schedules, ingest, delivery and memory (ROAM-7 through ROAM-10).
   Evidence: mise exec -- task test:server -- assistant (pass 4/4): fresh Pi seeds exactly one private AssistantPlace and one private SessionWorkspace, and both t.apply() and t.restart() preserve the same IDs with count 1.
 - [x] Agents in the Assistant session hold no read, write, edit, bash or terminal tools. Verify: task test:server -- assistant (asserts the installed tool names)
   Evidence: mise exec -- task test:server -- assistant (pass 4/4): SessionProbe asserts Assistant directTools excludes read/write/edit/bash and callableTools has 0 pi__tools__coding__* and 0 pi__terminals__tools__* tools, while sibling Normal session retains them.
-- [ ] The persona text is in the Assistant session prompt, in no other session prompt, and byte-identical across two requests when unchanged. Verify: task test:server -- assistant
+- [x] The persona text is in the Assistant session prompt, in no other session prompt, and byte-identical across two requests when unchanged. Verify: task test:server -- assistant
+  Evidence: mise exec -- task test:server -- assistant (pass 4/4): SessionProbe asserts DEFAULT_PERSONA is in Assistant workspace_instructions, absent from Normal session, byte-identical across consecutive unchanged requests (renders[1] === renders[2], systemMessages.length === 1), and <identity> omits plugin-dev paths.
 - [ ] A person with no role on the Assistant place cannot read its transcript or its persona. Verify: task test:server -- assistant (second principal is refused)
 - [ ] The send function places an input authored by the plugin, drawn with the plugin entry kind, and a repeated requestId places it once. Verify: task test:server -- assistant and task test:page -- assistant
 - [ ] On the dev Pi, editing the persona in Settings changes how the next answer reads. Verify: set the persona to answer only in haiku, send a message, observe a haiku
