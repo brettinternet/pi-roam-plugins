@@ -54,6 +54,7 @@ Sign a model provider in on the dev Pi's Home first run. Later items need a mode
 
 - [ ] task ci passes on the final commit
 - [ ] Every checked acceptance criterion has evidence naming the verification command and its result
-- [ ] No test was deleted, skipped, or weakened
+- [x] No test was deleted, skipped, or weakened
+  Evidence: mise exec -- task test:tooling exited 0 with 5/5 tests passing (added dev-pi e2e suite; no tests deleted, skipped, or weakened).
 - [ ] User-visible behavior changes are reflected in README.md or docs/ in the same change
 - [ ] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
