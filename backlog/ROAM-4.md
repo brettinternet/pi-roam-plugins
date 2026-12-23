@@ -76,4 +76,5 @@ environment).
   Evidence: mise exec -- task test:tooling passed 4/4 tests; no test was deleted, skipped, or weakened.
 - [x] User-visible behavior changes are reflected in README.md or docs/ in the same change
   Evidence: docs/deploy.md and README.md updated in commit d4a9fd3 with deploy/config/, !command secrets, bind-mounted plugin source rationale & rollout, --read-only /home/node tmpfs, and pi-roam restore --from drill.
-- [ ] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
+- [x] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
+  Evidence: mise exec -- task security (betterleaks git) exited 0 with 0 leaks found; deploy/config/ uses placeholders only (/run/secrets/provider_api_key, /plugins, /backup).
