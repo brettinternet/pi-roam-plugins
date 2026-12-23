@@ -5,7 +5,7 @@ status: draft
 labels: [multiplayer]
 blocked_by: [ROAM-13, ROAM-14]
 created: 2026-12-23T05:17:34Z
-updated: 2026-12-23T05:17:34Z
+updated: 2026-12-23T05:33:32Z
 ---
 
 ### Why
@@ -17,19 +17,19 @@ A self-hosted Pi has none, and an SSH host cannot forward at all.
 
 ### Sketch
 
-A plugin that contributes a forward carrier (`pi.ports.carriers`) for the sandbox
-machine, serving each forward at a subdomain of a wildcard name on my own proxy, with
-the owner-only and public modes Roam's forwards expect.
+A plugin that contributes a forward carrier to `ForwardCarriers`
+(`@earendil-works/pi-roam/v1/server/ports`) for the sandbox machine, serving each
+forward at a subdomain of a wildcard name on my own proxy, with the owner-only and
+public modes Roam's forwards expect.
 
 ### Status
 
 Draft. Only worth refining if ROAM-13 shows the demos are poorer without it. Open
-questions: whether the carrier registry is part of the plugin API or internal to
-`pi.ports`, and how owner-only access is authenticated on a separate origin.
+question: how owner-only access is authenticated on a separate origin.
 
 ### References
 
-- Roam `plugins/ports/README.md`, `plugins/radius/README.md` (its carriers)
+- Roam `plugins/ports/README.md` (`ForwardCarriers`), `plugins/radius/README.md` (its carriers)
 
 ## Definition of done
 
