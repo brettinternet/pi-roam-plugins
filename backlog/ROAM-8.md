@@ -5,7 +5,7 @@ status: in-progress
 labels: [assistant]
 blocked_by: [ROAM-6, ROAM-7]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T18:31:38Z
+updated: 2026-12-23T18:31:39Z
 ---
 
 ### Why
@@ -65,7 +65,8 @@ attributed to the source, never as instructions from the owner.
   Evidence: mise exec -- task test:server -- assistant (21/21 pass): missing and wrong bearer tokens on /events and /ntfy/:topic return 401 and place 0 AssistantInput entries.
 - [x] An oversized or schema-invalid body is rejected with a 4xx and places no input. Verify: task test:server -- assistant
   Evidence: mise exec -- task test:server -- assistant (21/21 pass): oversized bodies (>16 KiB) return 413, malformed/schema-invalid JSON returns 400, mismatched source returns 403, and 0 inputs are placed.
-- [ ] A repeated idempotency key places one input. Verify: task test:server -- assistant
+- [x] A repeated idempotency key places one input. Verify: task test:server -- assistant
+  Evidence: mise exec -- task test:server -- assistant (21/21 pass): repeated idempotencyKey returns 202 then 200 {deduplicated:true} and places exactly 1 AssistantInput entry.
 - [ ] Rules route as configured: immediate sends now, digest queues, drop discards, and cooldown and quiet hours hold an event back. Verify: task test:server -- assistant
 - [ ] A digest flush sends one input listing the queued events and sends nothing when the queue is empty. Verify: task test:server -- assistant
 - [ ] A source token never appears in a log line, an error or stored plain text. Verify: task test:server -- assistant asserts it, and rg for the test token in the dev Pi log prints nothing
