@@ -1,11 +1,11 @@
 ---
 id: ROAM-20
 title: Explore Roam's rich UI primitives for solo assistant workflows
-status: todo
+status: in-progress
 labels: [assistant]
 blocked_by: [ROAM-6, ROAM-11]
 created: 2026-12-23T06:27:50Z
-updated: 2026-12-23T06:27:50Z
+updated: 2026-12-23T21:15:40Z
 ---
 
 ### Why
