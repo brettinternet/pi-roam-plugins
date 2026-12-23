@@ -5,7 +5,7 @@ status: todo
 labels: [deploy]
 blocked_by: [ROAM-3]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T05:33:26Z
+updated: 2026-12-23T05:33:27Z
 ---
 
 ### Why
@@ -54,7 +54,7 @@ environment).
 - [ ] A container started with only deploy/config mounted read-only (via XDG_CONFIG_HOME or /etc/pi) and its secret wired comes up with this repository's plugins loaded. Verify: docker exec CONTAINER pi-roam plugin list --json lists a plugin from this repository as on
 - [ ] The config validates. Verify: docker exec CONTAINER pi-roam config check exits 0
 - [ ] A model provider declared in models.json answers in a new session with its key resolved via !command (secret file or container env), and the key value appears in no tracked file and no log. Verify: send a message and get an answer; rg for the key value in the repository and the server log prints nothing
-- [ ] After a fresh start Radius remote access is off and no backup target is Radius. Verify: Home shows Only on this device before a host name is added, and pi-roam plugin list shows the configured plugins off
+- [ ] After a fresh start pi.radius is off (or locked with remote: false) and pi.backup has no Radius target. Verify: Home shows Only on this device before a host name is added, and pi-roam plugin list shows pi.radius off (or pi-roam config check shows the lock active)
 - [ ] docs/deploy.md explains the plugin source choice (pinned git source or mounted folder) and how to roll out a plugin change. Verify: follow it to roll out a one-line change
 
 ## Definition of done
