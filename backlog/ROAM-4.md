@@ -5,7 +5,7 @@ status: in-progress
 labels: [deploy]
 blocked_by: [ROAM-3]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T07:40:42Z
+updated: 2026-12-23T07:40:43Z
 ---
 
 ### Why
@@ -64,7 +64,8 @@ environment).
 - [x] docs/deploy.md explains the plugin source choice (pinned git source or mounted folder) and how to roll out a plugin change. Verify: follow it to roll out a one-line change
   Evidence: Verified on commit d4a9fd3: docs/deploy.md documents the bind-mounted folder source (/plugins:ro) rationale vs git source and rollout steps; edited sample plugin.json title 'Sample' -> 'Sample v2', ran docker exec roam4-e2e pi-roam apply ('server reloaded', 'web reloaded', 'applied'), and pi-roam plugin list --json showed title 'Sample v2' without restart.
 
-- [ ] Local folder backup runs and restores cleanly into a fresh data directory. Verify: create a session, confirm backup uploads to the mounted backup folder, then run pi-roam restore --from on a fresh volume and observe the session restored
+- [x] Local folder backup runs and restores cleanly into a fresh data directory. Verify: create a session, confirm backup uploads to the mounted backup folder, then run pi-roam restore --from on a fresh volume and observe the session restored
+  Evidence: Verified on commit d4a9fd3: created session 'ping' (01a2a1d3-ee1c-7559-ae87-814682d98e94), confirmed Backup UI showed 'Backed up: 1' and /backup contained both server-* and session dir; ran one-shot 'pi-roam restore --from /backup && pi-roam stop' against fresh volume roam4-e2e-data-restored; started new container against it and observed session 'ping' with full transcript restored in Playwright.
 
 ## Definition of done
 
