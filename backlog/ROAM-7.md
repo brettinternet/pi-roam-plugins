@@ -6,7 +6,7 @@ priority: high
 labels: [assistant]
 blocked_by: [ROAM-6]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T17:45:43Z
+updated: 2026-12-23T18:07:03Z
 ---
 
 ### Why
@@ -60,7 +60,8 @@ digests. Roam ships no scheduler.
 
 ## Acceptance criteria
 
-- [ ] Next-run times for cron, interval and one-shot schedules are correct across a DST change in both directions. Verify: task test:server -- assistant
+- [x] Next-run times for cron, interval and one-shot schedules are correct across a DST change in both directions. Verify: task test:server -- assistant
+  Evidence: task test:server -- assistant (schedule-eval.test.ts: 6/6 pass across spring-forward and fall-back DST in America/Los_Angeles for cron, interval, and one-shot)
 - [ ] A due schedule sends exactly one input even when the timer fires twice for the same due time. Verify: task test:server -- assistant
 - [ ] After downtime spanning several occurrences, only the latest missed one fires, once, at start. Verify: task test:server -- assistant
 - [ ] A disabled schedule never fires, and the timer stops on Apply and shutdown. Verify: task test:server -- assistant (including the hot-swap probe)
