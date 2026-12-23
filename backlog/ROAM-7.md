@@ -71,7 +71,8 @@ digests. Roam ships no scheduler.
 - [x] The assistant creates, lists and removes reminders through its tools, and each shows in Settings where the owner can edit or disable it. Verify: on the dev Pi ask to be reminded in two minutes, see the reminder in Settings, and see the input arrive in the minute it is due
   Evidence: Live dev Pi (ROAM_DEV_PORT=8907 ROAM_DEV_DIR=.pi-dev-roam-7): asked Assistant at 11:02 to remind in 2 minutes to call the dentist; saw Call the dentist in Settings with Enabled/One-shot/Prompt/Next run controls; scheduled input arrived at 11:05 (18:05:37Z) and Settings updated to Last run: sent; also verified via scheduler.test.ts tool round-trip and task test:page -- assistant (4/4 pass)
 
-- [ ] A quietIfNothing schedule whose answer is NO_REPLY is recorded as suppressed (no doorbell in ROAM-9), and hitting the daily automated send cap stops further scheduled fires and surfaces the cap state in Settings. Verify: task test:server -- assistant
+- [x] A quietIfNothing schedule whose answer is NO_REPLY is recorded as suppressed (no doorbell in ROAM-9), and hitting the daily automated send cap stops further scheduled fires and surfaces the cap state in Settings. Verify: task test:server -- assistant
+  Evidence: task test:server -- assistant (scheduler.test.ts: quietIfNothing NO_REPLY recorded outcome=suppressed on ScheduleKind.lastRun and Scheduler.ran; daily cap=2 blocked 3rd run with cap_reached and surfaced capReached=true in SchedulerKind) + task test:page -- assistant (4/4 pass verifying SchedulerSettings cap notice)
 
 ## Definition of done
 
