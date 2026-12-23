@@ -5,7 +5,7 @@ status: todo
 labels: [deploy, multiplayer]
 blocked_by: [ROAM-5]
 created: 2026-12-23T05:17:34Z
-updated: 2026-12-23T05:33:31Z
+updated: 2026-12-23T05:33:32Z
 ---
 
 ### Why
@@ -47,7 +47,7 @@ container network only.
 - [ ] The baseline is recorded in docs/findings.md: whether bash on This device can read the Pi data directory. Verify: with coding tools on in a test session, ask the agent to list the data directory and record the result
 - [ ] The sandbox container is an SSH host machine of the Pi and Test connection passes every step. Verify: run Test connection in its Settings
 - [ ] A session in the demo place runs its commands in the sandbox. Verify: ask the agent for hostname and id and compare with docker exec on both containers
-- [ ] No session gets a shell on This device. Verify: a session outside the demo place has no bash tool, and the coding tools show as disabled at Global
+- [ ] No session gets a shell or terminal on This device. Verify: a session outside the demo place has neither bash nor terminal__* tools, and both pi.tools.coding and pi.terminals.tools (or This device) are disabled at Global
 - [ ] The sandbox holds no credentials. Verify: docker exec SANDBOX env and a search of its filesystem show no token, key or Pi data directory
 - [ ] docs/deploy.md records the SSH key exchange negotiated with the sandbox and whether it is post-quantum hybrid. Verify: read the server-side sshd debug log for the kex line
 
