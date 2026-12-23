@@ -2,7 +2,7 @@
 
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
@@ -31,7 +31,7 @@ function listPlugins(): string[] {
 		.sort();
 }
 
-/** Collects files below `dir` whose names end with `suffix`, sorted by path. */
+/** Collects repo-relative `./`-prefixed paths below `dir` whose names end with `suffix`, sorted. */
 function collectFiles(dir: string, suffix: string): string[] {
 	if (!existsSync(dir)) return [];
 	const found: string[] = [];
@@ -40,7 +40,9 @@ function collectFiles(dir: string, suffix: string): string[] {
 			if (entry.name.startsWith(".") || entry.name === "node_modules") continue;
 			const full = join(at, entry.name);
 			if (entry.isDirectory()) walk(full);
-			else if (entry.isFile() && entry.name.endsWith(suffix)) found.push(full);
+			else if (entry.isFile() && entry.name.endsWith(suffix)) {
+				found.push(`./${relative(ROOT, full).split(sep).join("/")}`);
+			}
 		}
 	};
 	walk(dir);
