@@ -5,7 +5,7 @@ status: in-progress
 priority: high
 labels: [deploy]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T07:19:51Z
+updated: 2026-12-23T07:19:52Z
 ---
 
 ### Why
@@ -72,5 +72,6 @@ documented installer downloads from `dl.earendil.com`; the npm package
   Evidence: All 6 acceptance criteria have verification commands and observed results recorded against commit cd246a7.
 - [x] No test was deleted, skipped, or weakened
   Evidence: No tests deleted, skipped, or weakened; mise exec -- task test passed (4/4 tooling tests).
-- [ ] User-visible behavior changes are reflected in README.md or docs/ in the same change
+- [x] User-visible behavior changes are reflected in README.md or docs/ in the same change
+  Evidence: Documented in docs/deploy.md and linked from README.md in commit cd246a7.
 - [ ] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
