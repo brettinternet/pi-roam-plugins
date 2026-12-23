@@ -1,7 +1,7 @@
 ---
 id: ROAM-6
 title: Seed a private Assistant session with a persona and no shell
-status: in-progress
+status: done
 priority: high
 labels: [assistant]
 blocked_by: [ROAM-2]
