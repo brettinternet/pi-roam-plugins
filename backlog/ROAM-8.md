@@ -5,7 +5,7 @@ status: in-progress
 labels: [assistant]
 blocked_by: [ROAM-6, ROAM-7]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T18:31:41Z
+updated: 2026-12-23T18:31:42Z
 ---
 
 ### Why
@@ -88,7 +88,8 @@ attributed to the source, never as instructions from the owner.
   Evidence: No existing tests were deleted, skipped, or weakened; added 6 server tests (21 pass) and 2 page tests (6 pass).
 - [x] User-visible behavior changes are reflected in README.md or docs/ in the same change
   Evidence: Created docs/assistant.md with endpoint reference, setup steps, and placeholder curl examples; updated plugins/assistant/README.md in commit 50b4402.
-- [ ] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
+- [x] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
+  Evidence: mise exec -- task security (betterleaks) reported no leaks found; docs/assistant.md and tests use only 127.0.0.1:8899, roam.example.com, and placeholder tokens.
 
 ## Notes
 
