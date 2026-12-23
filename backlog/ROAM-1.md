@@ -1,11 +1,11 @@
 ---
 id: ROAM-1
 title: Run a local dev Pi that loads this repository's plugins
-status: todo
+status: in-progress
 priority: high
 labels: [dev]
 created: 2026-12-23T05:13:44Z
-updated: 2026-12-23T05:31:26Z
+updated: 2026-12-23T07:07:26Z
 ---
 
 ### Why
