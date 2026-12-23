@@ -5,7 +5,7 @@ status: in-progress
 labels: [assistant]
 blocked_by: [ROAM-2]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T17:43:04Z
+updated: 2026-12-23T17:58:21Z
 ---
 
 ### Why
@@ -82,7 +82,8 @@ a migration and a test that opens the old store (`docs/data.md`).
 
 ## Definition of done
 
-- [ ] task ci passes on the final commit
+- [x] task ci passes on the final commit
+  Evidence: mise exec -- task ci exited 0 on main @ e8e301b: security 0 leaks, check:code 38 files clean + no findings, check:scripts/format clean, test:server 10/10, test:page 3/3, test:tooling 6/6; independent verifier Verify: PASS @ db34a87.
 - [x] Every checked acceptance criterion has evidence naming the verification command and its result
   Evidence: All 6 acceptance criteria checked with exact commands and observed results on commit e8a8ee2.
 - [x] No test was deleted, skipped, or weakened
