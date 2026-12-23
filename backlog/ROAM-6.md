@@ -6,7 +6,7 @@ priority: high
 labels: [assistant]
 blocked_by: [ROAM-2]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T06:26:56Z
+updated: 2026-12-23T16:48:41Z
 ---
 
 ### Why
@@ -68,3 +68,7 @@ Schedules, ingest, delivery and memory (ROAM-7 through ROAM-10).
 - [ ] No test was deleted, skipped, or weakened
 - [ ] User-visible behavior changes are reflected in README.md or docs/ in the same change
 - [ ] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
+
+## Notes
+
+ROAM-2 findings (docs/findings.md): (Q1) SessionControl.send wakes idle-stopped workers; completion observers must attach ws.activity.watch(root) before reading answeredAt (Workspace.activity is a Followed member) and handle run==='failed' (e.g. no_model). (Q6) Override CodingToolsKind (all CODING_SWITCHES disabled) and TerminalToolsKind (all TERMINAL_SWITCHES + 'manage' disabled) at the Assistant place remove all coding/terminal tools there only; also disable This device (and optionally pi.docs.tools) at the Assistant place so always-on <identity> omits plugin-dev paths and trims to IDENTITY_BASE. pi.prompt.instructions renders after <identity>.
