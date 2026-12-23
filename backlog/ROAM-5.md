@@ -6,7 +6,7 @@ priority: high
 labels: [deploy]
 blocked_by: [ROAM-3, ROAM-4]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T07:51:20Z
+updated: 2026-12-23T08:04:51Z
 ---
 
 ### Why
@@ -53,7 +53,8 @@ the private homelab repository.
 
 ## Acceptance criteria
 
-- [ ] deploy/compose.example.yaml brings up the proxy and the Pi, the page loads over HTTPS at the configured name and the /chord WebSocket connects. Verify: docker compose -f deploy/compose.example.yaml up -d with a local test name, open the page, and see status 101 on /chord in the browser network panel
+- [x] deploy/compose.example.yaml brings up the proxy and the Pi, the page loads over HTTPS at the configured name and the /chord WebSocket connects. Verify: docker compose -f deploy/compose.example.yaml up -d with a local test name, open the page, and see status 101 on /chord in the browser network panel
+  Evidence: ROAM_DOMAIN=roam.localhost ROAM_HTTP_PORT=18080 ROAM_HTTPS_PORT=18443 ROAM_PROVIDER_API_KEY_FILE=/tmp/roam-5-test/provider_api_key docker compose -p roam5test -f deploy/compose.example.yaml up -d; loaded https://roam.localhost:18443/?app=pi.home.app in Playwright with CDP Network.webSocketHandshakeResponseReceived confirming wss://roam.localhost:18443/chord -> 101 Switching Protocols
 - [ ] Roam is reachable only through the proxy. Verify: docker compose ps shows no published port for the Pi service, and curl to the Pi port on the host fails
 - [ ] TLS at the proxy negotiates a hybrid post-quantum key exchange, or docs/deploy.md states plainly that the chosen proxy cannot. Verify: openssl s_client -connect NAME:443 -groups X25519MLKEM768 completes the handshake
 - [ ] The public address persists across restarts: after adding the host name in Public address and restarting, the page still loads at the name and invite links open there. Verify: docker compose restart, reload, and copy an invite link
