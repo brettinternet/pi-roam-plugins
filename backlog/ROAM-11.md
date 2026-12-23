@@ -1,11 +1,11 @@
 ---
 id: ROAM-11
 title: Deliver a morning briefing from an MCP source end to end
-status: todo
+status: in-progress
 labels: [assistant]
 blocked_by: [ROAM-7, ROAM-10]
 created: 2026-12-23T05:17:34Z
-updated: 2026-12-23T17:54:39Z
+updated: 2026-12-23T20:03:28Z
 ---
 
 ### Why
