@@ -1,7 +1,7 @@
 ---
 id: ROAM-10
 title: Give agents curated long-term memory
-status: in-progress
+status: done
 labels: [assistant]
 blocked_by: [ROAM-2]
 created: 2026-12-23T05:17:33Z
