@@ -1,0 +1,7 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "brettinternet.memory",
+	"version": "0.1.0",
+	"title": "Memory",
+	"description": "Curated long-term core memory and searchable recall notes for Pi Roam agents."
+}
