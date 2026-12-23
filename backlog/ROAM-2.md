@@ -6,7 +6,7 @@ priority: high
 labels: [dev]
 blocked_by: [ROAM-1]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T05:17:33Z
+updated: 2026-12-23T05:32:21Z
 ---
 
 ### Why
@@ -17,26 +17,38 @@ Pi before building on them, and write the answers down.
 
 ### Questions to answer
 
-1. **Proactive send.** Does `SessionControl.send` from a server facet start a run in
-   a session whose worker has idle-stopped, and does `SessionControl.answer` return
-   the final answer? (`docs/recipes.md` "I want to put an input in front of a
-   session's agent from server code")
-2. **Unauthenticated route.** Can a third-party plugin route under `/x/<name>/` be
-   reached without a Roam sign-in, so a webhook can authenticate with its own bearer
-   token? The sign-in plugin's routes are public; confirm for third-party plugins.
-3. **Silent entry.** Can a plugin place a transcript entry without starting a run (a
-   display-only write, as `pi.sessions.chat` does)?
-4. **Store search.** Does the plugin `local` store support full-text search, or does
-   memory recall need its own index? May a server facet open its own `node:sqlite`
-   file under the data directory?
+1. **Proactive send and run completion.** Does `SessionControl.send` from a server
+   facet start a run in a session whose worker has idle-stopped, how does server code
+   observe that the run finished (since `send` returns immediately on submit; e.g.
+   watching `SessionWorkspace` facts `run`/`answeredAt` or `AgentKind`), and does
+   `SessionControl.answer` return the final answer? (`docs/recipes.md` "I want to put
+   an input in front of a session's agent from server code")
+2. **Unauthenticated route.** Chord's `HttpRouteOptions` accepts `{ public: true, handler }`.
+   Confirm a third-party plugin's `public: true` route under `/x/<name>/` bypasses
+   Roam sign-in while still honouring `Host` admission, so a webhook can authenticate
+   with its own bearer token.
+3. **Silent entry.** Can a third-party plugin place a transcript entry without starting
+   a run (a display-only write, as `pi.sessions.chat` does in its worker commit, since
+   `SessionControl` exposes only `send`, `answer` and `stop`)?
+4. **Store search.** `pi.search` already opens `node:sqlite` (`DatabaseSync`) at
+   `join(server.dataDir, "server", "search.sqlite")` via `ServerRuntime.dataDir`
+   (derived data outside `pi.backup`). Confirm whether a third-party server facet can
+   read `ServerRuntime.dataDir` and open/reopen a derived FTS5 `.sqlite` index across
+   Apply without locking errors while keeping authoritative notes in Chord tables.
 5. **Timers.** Does a timer opened with `self.open(start, stop)` in a server facet
    survive Apply and a `pi-roam restart` without double firing?
-6. **Persona.** Can the coding tools and the built-in `pi.docs` identity section be
-   switched off for one place only, so a persona prompt section governs that session?
+6. **Persona and tool lockdown.** `pi.docs` installs its `identity` section globally
+   via `HarnessPlugins` (`plugins/docs/worker.ts`) and cannot be switched off per place
+   (only `pi.docs.tools` is per-place); `pi.prompt.instructions` already renders
+   per-place prompt text. Confirm disabling both `pi.tools.coding` and
+   `pi.terminals.tools` (or `This device`) for one place only, and how a persona prompt
+   section behaves alongside the always-on `identity` section.
 7. **Outbound HTTP.** Does plain `fetch` from a server facet reach an arbitrary HTTPS
    endpoint with no policy in the way?
-8. **Where it shows.** Where does a proactive entry appear on a phone (unread mark,
-   Inbox), and what does the person have to tap to reach it?
+8. **Where it shows and presence.** Where does a proactive entry appear on a phone
+   (unread mark, Inbox), what does the person have to tap to reach it, and can server
+   code hold `SessionPresence` (whose `bySession` ignores non-person holds) to tell
+   whether the owner already has the session open?
 
 ### Deliverable
 
