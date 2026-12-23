@@ -76,7 +76,8 @@ Schedules, ingest, delivery and memory (ROAM-7 through ROAM-10).
   Evidence: No existing test was deleted, skipped, or weakened; added 4 server tests and 2 page stand-in tests for plugins/assistant.
 - [x] User-visible behavior changes are reflected in README.md or docs/ in the same change
   Evidence: Updated plugins/assistant/README.md (including Persona vs always-on <identity> note) and root README.md Plugins table in commit 168bf09.
-- [ ] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
+- [x] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
+  Evidence: mise exec -- task security (betterleaks git) passed with no leaks found; no private hostnames, domains, or tokens committed.
 
 ## Notes
 
