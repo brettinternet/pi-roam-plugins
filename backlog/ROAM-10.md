@@ -83,7 +83,8 @@ a migration and a test that opens the old store (`docs/data.md`).
 ## Definition of done
 
 - [ ] task ci passes on the final commit
-- [ ] Every checked acceptance criterion has evidence naming the verification command and its result
+- [x] Every checked acceptance criterion has evidence naming the verification command and its result
+  Evidence: All 6 acceptance criteria checked with exact commands and observed results on commit e8a8ee2.
 - [ ] No test was deleted, skipped, or weakened
 - [ ] User-visible behavior changes are reflected in README.md or docs/ in the same change
 - [ ] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
