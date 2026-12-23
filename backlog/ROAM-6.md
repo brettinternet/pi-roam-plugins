@@ -6,7 +6,7 @@ priority: high
 labels: [assistant]
 blocked_by: [ROAM-2]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T17:39:49Z
+updated: 2026-12-23T17:45:10Z
 ---
 
 ### Why
@@ -69,7 +69,8 @@ Schedules, ingest, delivery and memory (ROAM-7 through ROAM-10).
 
 ## Definition of done
 
-- [ ] task ci passes on the final commit
+- [x] task ci passes on the final commit
+  Evidence: mise exec -- task ci exited 0 on main @ 2ad67d3 (merged c74e35e + bunfig.toml hoisted linker): security 0 leaks, check:code 24 files clean + no findings, check:scripts/format clean, test:server 4/4, test:page 2/2, test:tooling 6/6; independent verifier Verify: PASS @ 168bf09.
 - [x] Every checked acceptance criterion has evidence naming the verification command and its result
   Evidence: All 6 acceptance criteria have recorded commands and observed results on commit 168bf09.
 - [x] No test was deleted, skipped, or weakened
