@@ -3,9 +3,9 @@ id: ROAM-1
 title: Run a local dev Pi that loads this repository's plugins
 status: in-progress
 priority: high
-labels: [dev]
+labels: [dev, needs-human]
 created: 2026-12-23T05:13:44Z
-updated: 2026-12-23T07:14:52Z
+updated: 2026-12-23T07:15:10Z
 ---
 
 ### Why
