@@ -6,7 +6,7 @@ priority: high
 labels: [dev]
 blocked_by: [ROAM-1]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T16:49:28Z
+updated: 2026-12-23T16:49:29Z
 ---
 
 ### Why
@@ -68,7 +68,8 @@ Building the real plugins.
   Evidence: Proven on live dev Pi (task roam:start, created session with gpt-4o-mini, task roam:stop && task roam:start with ps confirming 0 worker processes, POST /x/test.spike/send called SessionControl.send, watched Workspace.activity via watch(root), and SessionControl.answer returned {state:'idle', answers:[{text:'PONG', author:{kind:'plugin', plugin:'test.spike', name:'Spike'}}]}). Also proven across idle-stop in testServer({idleMs:400}).
 - [x] Each finding names its consequence, and every item whose scope it changes (ROAM-6 to ROAM-11) carries a note saying so. Verify: bl show on each affected item lists the note
   Evidence: Each section in docs/findings.md names its consequences, and bl note was recorded on ROAM-6, ROAM-7, ROAM-8, ROAM-9, and ROAM-10 (verified via bl show; ROAM-11 scope unchanged).
-- [ ] No spike plugin ships. Verify: the README plugin table and ls plugins show no spike plugin
+- [x] No spike plugin ships. Verify: the README plugin table and ls plugins show no spike plugin
+  Evidence: Throwaway plugins/spike and .pi-dev removed via trash; git status clean, ls plugins shows no spike plugin, and rg spike README.md prints nothing.
 
 ## Definition of done
 
