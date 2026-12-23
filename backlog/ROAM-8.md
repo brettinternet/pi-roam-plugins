@@ -5,7 +5,7 @@ status: in-progress
 labels: [assistant]
 blocked_by: [ROAM-6, ROAM-7]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T18:31:40Z
+updated: 2026-12-23T18:31:41Z
 ---
 
 ### Why
@@ -82,7 +82,8 @@ attributed to the source, never as instructions from the owner.
 ## Definition of done
 
 - [ ] task ci passes on the final commit
-- [ ] Every checked acceptance criterion has evidence naming the verification command and its result
+- [x] Every checked acceptance criterion has evidence naming the verification command and its result
+  Evidence: All 8 acceptance criteria checked with exact verification commands and observed results on commit 50b4402.
 - [ ] No test was deleted, skipped, or weakened
 - [ ] User-visible behavior changes are reflected in README.md or docs/ in the same change
 - [ ] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
