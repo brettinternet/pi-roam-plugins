@@ -6,7 +6,7 @@ priority: high
 labels: [deploy, needs-human]
 blocked_by: [ROAM-3, ROAM-4]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T08:05:07Z
+updated: 2026-12-23T08:05:08Z
 ---
 
 ### Why
@@ -76,3 +76,7 @@ the private homelab repository.
   Evidence: docs/deploy.md documents deploy/compose.example.yaml, deploy/Caddyfile, deploy/loopback-bridge.mjs, X25519MLKEM768 verification, loopback owner-link bootstrap, phone Sign in another device + Home Screen install, and Radius-off verification
 - [x] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
   Evidence: Tracked files use only roam.example.com and placeholder values; task security (betterleaks) passed with no leaks found
+
+## Summary
+
+Added deploy/compose.example.yaml, deploy/Caddyfile, and deploy/loopback-bridge.mjs to serve Pi Roam behind Caddy (caddy:2-alpine, TLS 1.3 X25519MLKEM768) over a private Compose bridge network without publishing Pi Roam's port on the host, and documented the full bootstrap, phone Sign in another device, Home Screen install, and Radius-off runbook in docs/deploy.md. Verified ACs 1-5 on commit 6a400e9; AC 6 (Human: real homelab domain + cellular test) remains parked for human execution.
