@@ -5,7 +5,7 @@ status: in-progress
 labels: [assistant]
 blocked_by: [ROAM-2]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T17:24:02Z
+updated: 2026-12-23T17:43:01Z
 ---
 
 ### Why
@@ -66,7 +66,8 @@ a migration and a test that opens the old store (`docs/data.md`).
 
 ## Acceptance criteria
 
-- [ ] The memory prompt section never exceeds its character budget and is byte-identical across two requests when no note changed. Verify: task test:server -- memory
+- [x] The memory prompt section never exceeds its character budget and is byte-identical across two requests when no note changed. Verify: task test:server -- memory
+  Evidence: mise exec -- task test:server -- memory passed (6/6): renderMemoryPrompt and agent harness integration verified memory prompt section stays <= configured budget (including <memory> wrapper) and is byte-identical across two requests when no note changed.
 - [ ] A session at a place where memory is disabled, or held by someone without Read on it, gets neither the section nor the tools. Verify: task test:server -- memory
 - [ ] A saved note is found by search and returned whole by read. Verify: task test:server -- memory
 - [ ] The owner reads and edits the core notes on the page, and the next request carries the edit. Verify: task test:page -- memory, then on the dev Pi edit a note and ask the assistant what it says
