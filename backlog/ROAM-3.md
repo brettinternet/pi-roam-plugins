@@ -5,7 +5,7 @@ status: todo
 priority: high
 labels: [deploy]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T05:17:33Z
+updated: 2026-12-23T05:32:21Z
 ---
 
 ### Why
@@ -17,28 +17,38 @@ documented installer downloads from `dl.earendil.com`; the npm package
 ### Scope
 
 - `deploy/Dockerfile`: Node 26.15.1 base, Pi Roam pinned to the version in this
-  repository's `package.json`, non-root user, `pi-roam server --dir /data --host 0.0.0.0`
-  as the foreground process, `/data` as the only volume.
+  repository's `package.json`, non-root user, `pi-roam server` as the foreground
+  process, and XDG directories separating writable data (`XDG_DATA_HOME=/data`,
+  `XDG_STATE_HOME=/data/state`, `XDG_CACHE_HOME=/data/cache` or tmpfs) from a
+  separate read-only config mount (`XDG_CONFIG_HOME=/config`) so ROAM-4 can mount
+  config read-only (passing `--dir /data` would collapse config into writable `/data`).
 - Decide and record the install route (npm package or installer) and why. Prefer the
   one that pins an exact version and verifies integrity.
 - Hardening flags to test and document: `--cap-drop ALL`, `--security-opt
   no-new-privileges`, a memory limit, and whether `--read-only` works with a tmpfs
-  for the runtime directory (Apply builds plugins and Node writes a compile cache, so
-  this needs testing rather than assuming).
-- A healthcheck based on `pi-roam status --dir /data`.
+  for the runtime and cache directories (Apply builds plugins and Node writes a compile
+  cache, so this needs testing rather than assuming).
+- A healthcheck based on `pi-roam status`.
 
 ### Constraints
 
+- Pi Roam 1.11.0 hardcodes its HTTP listener to `127.0.0.1` (`dist/src/server.js`);
+  there is no `--host` or `--public-host` CLI flag. Reaching it from a reverse proxy
+  on the homelab is handled in ROAM-5 (e.g. shared network namespace or loopback proxy
+  sidecar), and public host names are added in **Public address** Settings.
 - Roam refuses a data directory whose parent is not owned by the user or root, or is
-  world-writable without the sticky bit. The volume mount must satisfy that.
+  world-writable without the sticky bit, and refuses config directories writable by
+  others or a non-private group. Volume mounts must satisfy both.
+- If ROAM-14 uses OpenSSH from this container image to connect to the sandbox machine,
+  include OpenSSH 9.9+ so `mlkem768x25519-sha256` is available.
 - The container protects the host from Roam. It does not separate the agent's shell
   from Roam's own secrets, which live in the same data directory under the same user.
   ROAM-14 covers that.
 
 ### References
 
-- Roam `README.md` (directories, `--host`, `--public-host`, sockets, supervisor)
-- Roam `docs/install.md`
+- Roam `README.md` ("The command", directories, `XDG_*`, sockets, supervisor)
+- Roam `plugins/public-address/README.md`
 
 ## Acceptance criteria
 
