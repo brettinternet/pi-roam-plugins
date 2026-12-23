@@ -1,0 +1,58 @@
+---
+id: ROAM-3
+title: Build a hardened container image for a headless Pi Roam server
+status: todo
+priority: high
+labels: [deploy]
+created: 2026-12-23T05:17:33Z
+updated: 2026-12-23T05:17:33Z
+---
+
+### Why
+
+The homelab deployment needs an image. Roam ships no Dockerfile or compose file. The
+documented installer downloads from `dl.earendil.com`; the npm package
+`@earendil-works/pi-roam` also carries the `pi-roam` binary.
+
+### Scope
+
+- `deploy/Dockerfile`: Node 26.15.1 base, Pi Roam pinned to the version in this
+  repository's `package.json`, non-root user, `pi-roam server --dir /data --host 0.0.0.0`
+  as the foreground process, `/data` as the only volume.
+- Decide and record the install route (npm package or installer) and why. Prefer the
+  one that pins an exact version and verifies integrity.
+- Hardening flags to test and document: `--cap-drop ALL`, `--security-opt
+  no-new-privileges`, a memory limit, and whether `--read-only` works with a tmpfs
+  for the runtime directory (Apply builds plugins and Node writes a compile cache, so
+  this needs testing rather than assuming).
+- A healthcheck based on `pi-roam status --dir /data`.
+
+### Constraints
+
+- Roam refuses a data directory whose parent is not owned by the user or root, or is
+  world-writable without the sticky bit. The volume mount must satisfy that.
+- The container protects the host from Roam. It does not separate the agent's shell
+  from Roam's own secrets, which live in the same data directory under the same user.
+  ROAM-14 covers that.
+
+### References
+
+- Roam `README.md` (directories, `--host`, `--public-host`, sockets, supervisor)
+- Roam `docs/install.md`
+
+## Acceptance criteria
+
+- [ ] The image builds with Pi Roam pinned to the version in package.json. Verify: docker build -f deploy/Dockerfile -t pi-roam:dev . exits 0 and pi-roam status in a running container reports that version
+- [ ] The container runs as a non-root user with --cap-drop ALL and --security-opt no-new-privileges, and answers the page for a host name admitted with --public-host. Verify: docker run with those flags, then curl with that Host header returns 200
+- [ ] The Pi survives a container replacement: stop, remove and start again on the same /data volume keeps the sign-in and sessions. Verify: sign in, recreate the container, reload the page still signed in
+- [ ] The read-only root filesystem result is recorded in docs/deploy.md: either the exact tmpfs mounts that make --read-only work through an Apply, or what fails. Verify: docker run --read-only with the documented mounts, then pi-roam apply
+- [ ] The image healthcheck reports healthy while the server runs and unhealthy after it is stopped. Verify: docker inspect --format {{.State.Health.Status}}
+- [ ] docs/deploy.md records the install route chosen (npm package or installer) and why. Verify: read the section
+
+## Definition of done
+
+- [ ] task ci passes on the final commit
+- [ ] Every checked acceptance criterion has evidence naming the verification command and its result
+- [ ] No test was deleted, skipped, or weakened
+- [ ] User-visible behavior changes are reflected in README.md or docs/ in the same change
+- [ ] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com

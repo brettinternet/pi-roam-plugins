@@ -1,0 +1,56 @@
+---
+id: ROAM-14
+title: Move agent shells to a credential-free sandbox machine
+status: todo
+labels: [deploy, multiplayer]
+blocked_by: [ROAM-5]
+created: 2026-12-23T05:17:34Z
+updated: 2026-12-23T05:17:34Z
+---
+
+### Why
+
+In one container the server, its plugins, the session workers and the agent's shell
+run as one OS user beside the secrets vault and sign-in tokens. Roam declares the data
+directory hidden from agents, but nothing at the OS level was verified to stop a shell
+reading it. The multiplayer demos want agents that can build things, which needs a
+shell somewhere safe.
+
+### Scope
+
+- A second container holding no credentials, added to the Pi as an SSH host machine.
+  With Work on it, the agents' tools, terminals and files run there.
+- Coding tools disabled on This device at Global, so no session gets a shell in the
+  server container. The demo place works on the sandbox machine.
+- Add the sandbox to `deploy/compose.example.yaml` on a private network, with egress
+  restricted to what demos need.
+- First establish the baseline: with coding tools on for This device, can an agent's
+  bash read the data directory? Record the answer in `docs/findings.md`.
+
+### Post-quantum transport
+
+Check which SSH key exchange Roam's client negotiates with the sandbox. If it cannot
+do a hybrid post-quantum exchange (`mlkem768x25519-sha256`), record that in
+`docs/deploy.md` and keep the link on a private container network only.
+
+### References
+
+- Roam `plugins/ssh/README.md`, `plugins/environments/README.md`
+- Roam `plugins/tools/README.md` (Disable here)
+
+## Acceptance criteria
+
+- [ ] The baseline is recorded in docs/findings.md: whether bash on This device can read the Pi data directory. Verify: with coding tools on in a test session, ask the agent to list the data directory and record the result
+- [ ] The sandbox container is an SSH host machine of the Pi and Test connection passes every step. Verify: run Test connection in its Settings
+- [ ] A session in the demo place runs its commands in the sandbox. Verify: ask the agent for hostname and id and compare with docker exec on both containers
+- [ ] No session gets a shell on This device. Verify: a session outside the demo place has no bash tool, and the coding tools show as disabled at Global
+- [ ] The sandbox holds no credentials. Verify: docker exec SANDBOX env and a search of its filesystem show no token, key or Pi data directory
+- [ ] docs/deploy.md records the SSH key exchange negotiated with the sandbox and whether it is post-quantum hybrid. Verify: read the server-side sshd debug log for the kex line
+
+## Definition of done
+
+- [ ] task ci passes on the final commit
+- [ ] Every checked acceptance criterion has evidence naming the verification command and its result
+- [ ] No test was deleted, skipped, or weakened
+- [ ] User-visible behavior changes are reflected in README.md or docs/ in the same change
+- [ ] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com

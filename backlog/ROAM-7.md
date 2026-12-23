@@ -1,0 +1,64 @@
+---
+id: ROAM-7
+title: Fire scheduled prompts and reminders into the Assistant session
+status: todo
+priority: high
+labels: [assistant]
+blocked_by: [ROAM-6]
+created: 2026-12-23T05:17:33Z
+updated: 2026-12-23T05:17:33Z
+---
+
+### Why
+
+Scheduling is how the assistant acts without being asked: briefings, reminders,
+digests. Roam ships no scheduler.
+
+### Scope
+
+- A schedule kind in `plugins/assistant`: each schedule is a thing (cron expression,
+  fixed interval, or one-shot time; IANA timezone; the prompt to run; on/off) that the
+  owner can see and edit in Settings.
+- A server-facet timer over the plugin's store that fires due schedules through the
+  ROAM-6 send function. `requestId` is derived from the schedule and its due time, so
+  a retry or a second timer never sends twice.
+- Missed runs after downtime: fire the latest missed occurrence once, skip older ones.
+- Agent tools on the kind so the assistant can create, list and remove its own
+  reminders ("remind me at 5 to call the dentist").
+
+### Design constraints
+
+- Schedule on the server, not with a Durable sleep in the worker: a sleeping session
+  keeps its worker process alive until the sleep is due (ERNDL-1414 is planned).
+- The timer is opened with `self.open(start, stop)` so Apply and shutdown stop it.
+- Cron evaluation is pure and DST-safe. Port the logic from the existing agent by
+  copying it, not by importing from another repository.
+
+### Tests worth having
+
+- Next-run computation across a DST change in both directions. Failure caught: a
+  briefing that fires twice or not at all twice a year.
+- Restart catch-up fires exactly one missed occurrence. Failure caught: a burst of
+  stale reminders after downtime.
+- A duplicate fire for the same due time sends once. Failure caught: double messages.
+
+### References
+
+- Roam `docs/plugins.md` (the store, timers tied to an attempt)
+- Roam `docs/recipes.md`: "I want an agent tool for my kind"
+
+## Acceptance criteria
+
+- [ ] Next-run times for cron, interval and one-shot schedules are correct across a DST change in both directions. Verify: task test:server -- assistant
+- [ ] A due schedule sends exactly one input even when the timer fires twice for the same due time. Verify: task test:server -- assistant
+- [ ] After downtime spanning several occurrences, only the latest missed one fires, once, at start. Verify: task test:server -- assistant
+- [ ] A disabled schedule never fires, and the timer stops on Apply and shutdown. Verify: task test:server -- assistant (including the hot-swap probe)
+- [ ] The assistant creates, lists and removes reminders through its tools, and each shows in Settings where the owner can edit or disable it. Verify: on the dev Pi ask to be reminded in two minutes, see the reminder in Settings, and see the input arrive in the minute it is due
+
+## Definition of done
+
+- [ ] task ci passes on the final commit
+- [ ] Every checked acceptance criterion has evidence naming the verification command and its result
+- [ ] No test was deleted, skipped, or weakened
+- [ ] User-visible behavior changes are reflected in README.md or docs/ in the same change
+- [ ] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com

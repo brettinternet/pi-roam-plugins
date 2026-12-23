@@ -1,0 +1,72 @@
+---
+id: ROAM-9
+title: Notify my phone when a proactive run finishes
+status: todo
+priority: high
+labels: [assistant, needs-human]
+blocked_by: [ROAM-6]
+created: 2026-12-23T05:17:33Z
+updated: 2026-12-23T05:17:33Z
+---
+
+### Why
+
+This is the gap that matters most. A proactive message that lands in a transcript
+nobody is looking at is not proactive. Roam 1.11.0 has no web push and no OS
+notification, and its service worker is base-owned with no plugin extension point.
+
+### Scope
+
+- After a run started by ROAM-6's send function finishes, the server facet reads the
+  final answer (`SessionControl.answer`) and notifies the owner through one outbound
+  HTTPS notifier.
+- Default payload is content-free: a short fixed line plus a deep link to the
+  Assistant session at the Pi's public address. Including the answer text is an
+  explicit opt-in setting.
+- Suppress the doorbell while the owner has the Assistant session open, if presence
+  is readable from server code. Otherwise record that it is not.
+- Delivery failures retry with backoff and are visible in Settings. They never block
+  or fail the run.
+- The notifier credential is kept in the secrets vault.
+
+### Decision needed before implementation
+
+Which notifier. Options:
+
+1. **Telegram bot** (recommended to start): already proven as the doorbell for the
+   existing agent, one HTTPS call, no new infrastructure. Message content transits a
+   third party, which is why the default payload is content-free.
+2. **Self-hosted ntfy**: fits "self-host everything". Instant delivery on iOS still
+   relies on an upstream relay for the wake-up.
+3. **`tell`**: reuses existing escalation, but needs the CLI inside the container.
+
+Build one. Do not add a notifier abstraction until a second one is actually wanted.
+
+### Tests worth having
+
+- The content-free default never contains answer text. Failure caught: private
+  content leaking to a third party after a refactor.
+- A failing notifier does not fail or delay the run.
+
+### References
+
+- Roam `docs/sessions.md` ("Server code and a session")
+- Roam `plugins/public-address/README.md`
+
+## Acceptance criteria
+
+- [ ] Human: choose the notifier (Telegram bot recommended; self-hosted ntfy and tell are the alternatives in the description) and record the choice as this entry's evidence. Implementation starts after this is checked
+- [ ] When a run started by the send function finishes, exactly one notification goes out carrying a fixed line and a deep link to the Assistant session at the public address. Verify: task test:server -- assistant (against a local fake notifier endpoint)
+- [ ] The default payload contains no answer text, and the opt-in setting adds it. Verify: task test:server -- assistant
+- [ ] A failing notifier neither fails nor delays the run, retries with backoff, and shows its last failure in Settings. Verify: task test:server -- assistant
+- [ ] A message a person sends in the Assistant session triggers no notification. Verify: task test:server -- assistant
+- [ ] The notifier credential is read from the secrets vault and appears in no log or error. Verify: task test:server -- assistant, and rg for the test credential in the dev Pi log prints nothing
+- [ ] Human: with the dev Pi running, fire a schedule and watch the phone. Expected: a notification on the lock screen within a minute of the answer, and tapping it opens the Assistant session
+
+## Definition of done
+
+- [ ] task ci passes on the final commit
+- [ ] Every checked acceptance criterion has evidence naming the verification command and its result
+- [ ] No test was deleted, skipped, or weakened
+- [ ] User-visible behavior changes are reflected in README.md or docs/ in the same change
+- [ ] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com

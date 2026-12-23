@@ -7,3 +7,5 @@
 *.jsonc
 .worktrees/
 node_modules/
+# bl owns backlog item formatting.
+backlog/

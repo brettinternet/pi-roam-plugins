@@ -1,0 +1,68 @@
+---
+id: ROAM-10
+title: Give agents curated long-term memory
+status: todo
+labels: [assistant]
+blocked_by: [ROAM-2]
+created: 2026-12-23T05:17:33Z
+updated: 2026-12-23T05:17:33Z
+---
+
+### Why
+
+A personal assistant has to remember across sessions: who I am, preferences, ongoing
+projects. Roam gives agents transcript search (`pi.context`, `pi.search`) but no
+curated long-term memory.
+
+### Scope
+
+- Scaffold `plugins/memory` as its own plugin, so it can also apply to ephemeral chat
+  sessions (ROAM-12), not only the Assistant.
+- **Core memory:** a small set of owner-visible, owner-editable Markdown notes
+  (profile, preferences, projects, people) rendered into the prompt as one section
+  with a hard character budget. The text changes only when a note does.
+- **Recall:** `save`, `search` and `read` tools over dated notes in the plugin store.
+- Memory is a thing at a place, so it applies there and below and can be disabled
+  for a place. A guest in a shared session must not get the owner's memory.
+
+### Depends on findings
+
+ROAM-2 question 4 decides whether search is full-text in the store, a scan, or an
+own index.
+
+### Out of scope
+
+Automatic memory hygiene, temporal memory, embeddings.
+
+### Tests worth having
+
+- The prompt section never exceeds its budget and is byte-identical across requests
+  when no note changed. Failure caught: silent prompt-cache misses and context bloat.
+- A session at a place where memory is disabled, or one a guest holds without Read,
+  gets neither the section nor the tools. Failure caught: private memory leaking into
+  a shared session.
+
+Once a version has run on the deployed Pi, any change to stored data needs a version,
+a migration and a test that opens the old store (`docs/data.md`).
+
+### References
+
+- Roam `docs/recipes.md`: "I want to put text in the agent's prompt", "I want an
+  agent tool for my kind", "I want to change a kind after it shipped"
+- Roam `docs/data.md`, `plugins/markdown-documents/` (the model kind)
+
+## Acceptance criteria
+
+- [ ] The memory prompt section never exceeds its character budget and is byte-identical across two requests when no note changed. Verify: task test:server -- memory
+- [ ] A session at a place where memory is disabled, or held by someone without Read on it, gets neither the section nor the tools. Verify: task test:server -- memory
+- [ ] A saved note is found by search and returned whole by read. Verify: task test:server -- memory
+- [ ] The owner reads and edits the core notes on the page, and the next request carries the edit. Verify: task test:page -- memory, then on the dev Pi edit a note and ask the assistant what it says
+- [ ] Memory carries across sessions. Verify: on the dev Pi state a preference in one session, ask the assistant to remember it, start a new session and see the preference applied
+
+## Definition of done
+
+- [ ] task ci passes on the final commit
+- [ ] Every checked acceptance criterion has evidence naming the verification command and its result
+- [ ] No test was deleted, skipped, or weakened
+- [ ] User-visible behavior changes are reflected in README.md or docs/ in the same change
+- [ ] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com

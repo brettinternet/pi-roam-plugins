@@ -1,0 +1,68 @@
+---
+id: ROAM-8
+title: Accept authenticated events from sources and route them by rules
+status: todo
+labels: [assistant]
+blocked_by: [ROAM-6, ROAM-7]
+created: 2026-12-23T05:17:33Z
+updated: 2026-12-23T05:17:33Z
+---
+
+### Why
+
+Proactive messages come from sources: monitors, calendars, CI, home automation. They
+need one authenticated way in and deterministic rules that decide what deserves a run,
+so noise never costs a model call.
+
+### Scope
+
+- `POST /x/<plugin>/events` in `plugins/assistant`: a bearer token per source, a
+  schema-validated JSON body (source, kind, urgency, title, text, idempotency key),
+  a bounded body size, and a `requestId` derived from the idempotency key.
+- Source tokens are kept in Roam's secrets vault and compared in constant time. Only
+  a SHA-256 digest is stored for lookup. Tokens are never logged.
+- Rules evaluated in the server facet before any send, first match wins:
+  `immediate`, `digest`, `drop`, with per-source cooldown and quiet hours.
+- A digest queue in the plugin store, flushed by a schedule (ROAM-7) as one input.
+  An empty queue sends nothing.
+- Source and rule configuration in the plugin's Settings.
+
+### Depends on findings
+
+ROAM-2 question 2. If a third-party route cannot skip sign-in, fall back to polling
+sources from the server facet and record the limitation.
+
+### Security
+
+Event text is untrusted input. It reaches the model as a clearly delimited block
+attributed to the source, never as instructions from the owner.
+
+### Tests worth having
+
+- A request with no token or a wrong token is rejected and sends nothing.
+- An oversized or schema-invalid body is rejected.
+- A repeated idempotency key sends once.
+- Cooldown and quiet hours hold an event back; `drop` never reaches the session.
+
+### References
+
+- Roam `docs/plugins.md` ("Routes")
+- Roam `docs/recipes.md`: "I want to keep a secret for a thing"
+
+## Acceptance criteria
+
+- [ ] A request with no token or a wrong token gets 401 and places no input. Verify: task test:server -- assistant
+- [ ] An oversized or schema-invalid body is rejected with a 4xx and places no input. Verify: task test:server -- assistant
+- [ ] A repeated idempotency key places one input. Verify: task test:server -- assistant
+- [ ] Rules route as configured: immediate sends now, digest queues, drop discards, and cooldown and quiet hours hold an event back. Verify: task test:server -- assistant
+- [ ] A digest flush sends one input listing the queued events and sends nothing when the queue is empty. Verify: task test:server -- assistant
+- [ ] A source token never appears in a log line, an error or stored plain text. Verify: task test:server -- assistant asserts it, and rg for the test token in the dev Pi log prints nothing
+- [ ] End to end on the dev Pi, a curl with a valid token starts a run in the Assistant session and the input shows the event as a delimited block attributed to its source. Verify: run the curl from docs/assistant.md and read the transcript
+
+## Definition of done
+
+- [ ] task ci passes on the final commit
+- [ ] Every checked acceptance criterion has evidence naming the verification command and its result
+- [ ] No test was deleted, skipped, or weakened
+- [ ] User-visible behavior changes are reflected in README.md or docs/ in the same change
+- [ ] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
