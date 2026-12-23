@@ -1,12 +1,12 @@
 ---
 id: ROAM-2
 title: Verify the Roam primitives the assistant depends on
-status: todo
+status: in-progress
 priority: high
 labels: [dev]
 blocked_by: [ROAM-1]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T05:32:21Z
+updated: 2026-12-23T16:33:55Z
 ---
 
 ### Why
