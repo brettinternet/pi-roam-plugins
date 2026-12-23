@@ -179,3 +179,48 @@ Verification of the eight Pi Roam (`@earendil-works/pi-roam@1.11.0`) primitives 
     1. Server code can hold `SessionPresence` for the Assistant session and suppress the outbound doorbell whenever `first` contains the owner (`count > 0` for the owner) — no custom presence plumbing is needed.
     2. Because proactive answers never appear in the Inbox, never show an unread dot before the owner's first visit, and sit behind the collapsed mobile rail drawer, ROAM-9's external push notification with a direct deep link is essential rather than optional.
 - **ROAM-11:** No scope change; the end-to-end morning briefing relies on ROAM-9's doorbell deep link to reach the phone in one tap.
+
+---
+
+## Assistant UI primitives
+
+How Pi Roam 1.11.0's built-in rich primitives serve solo personal-assistant workflows on desktop and phone, compared with `../agent/`'s bespoke `send_visual`, `ask_user`, and `create_draft` tools. Verified on a live local dev Pi (`ROAM_DEV_DIR=.pi-dev-roam-20 ROAM_DEV_PORT=8920 task roam:start`) in the seeded Assistant session with Claude Sonnet 5.6, driven through Playwright on a desktop viewport (1280×720) and a phone viewport (393×852, and iPhone 15 device emulation with touch).
+
+### Summary
+
+| Need                       | Pi Roam primitive                                                       | Desktop                                                                                    | Phone                                                                 | `../agent/` equivalent                                                                                   |
+| -------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Visual or interactive card | HTML widget (`pi.html-widgets`, `pi.send`)                              | Opens beside the chat; button taps arrive as the owner's message and the Assistant answers | Opens as a tab over the chat; taps work, the reply is on the Chat tab | `send_visual`: static PNG chart, timeline, diagram, or SVG inline in the thread; no interaction          |
+| Living shared note         | Markdown document (`pi.markdown-documents`)                             | Live edit; select → Comment → Send reaches the Assistant, which edits the document         | Same flow works; editing is raw monospace Markdown                    | None                                                                                                     |
+| Clarifying question        | `ask` (`pi.harness.places`), inline and in Inbox **Waiting for me**     | Inline radio card in the transcript plus an Inbox badge                                    | Inline card, or ☰ → Inbox → row → bottom drawer → Submit             | `ask_user`: quick replies plus optional free text, expiry, question doorbell                             |
+| Copyable external draft    | Fenced code block in an answer (per-block **Copy**), or **Copy answer** | Copy button on hover; long lines scroll instead of wrapping                                | Copy button always shown on touch; "Copied." status                   | `create_draft`: typed `email` / `sms` card with `to` / `subject` and one-tap `mailto:` / `sms:` hand-off |
+
+### Evidence
+
+- **HTML widget:** Asked the Assistant for a morning briefing card whose **Snooze 1h** and **Done** buttons call `pi.send({ action, item })`. It made and opened **Morning briefing** with `pi__html_widgets__widget__make` and `pi__things__workspace__open`.
+    - Desktop: tapping **Done** on "Standup" put `@Morning briefing Version 1 {"action":"done","item":"Standup"}` in the transcript as Brett's message, and the Assistant answered "Got it: Standup is marked done." The card's `pi.state` greyed the row.
+    - Phone (393×852): **Open Morning briefing** in the transcript opened the widget as a tab, already showing "Standup" done (shared live state). Tapping **Snooze 1h** on "Dentist reminder" added `{"action":"snooze","item":"Dentist reminder"}` to the transcript, and the Assistant answered "Noted: you snoozed the Dentist reminder by 1 hour on the card…".
+- **Markdown document:** Asked for a **Weekend plan** document; the Assistant made it with `pi__markdown_documents__document__make` and opened it.
+    - Desktop: **Edit**, added "Fix bike tire before the ride" (the editor continues `- [ ]` lists on Enter), **Done**. Selected "Call Mom" → **Comment** → "Move this to Sunday morning, and add 'buy birthday card' to Saturday." → **Add** → **Send**. The transcript showed the comment with its quote; the Assistant edited the document ("Call Mom (morning)" under Sunday, "Buy birthday card" under Saturday) and replied, noting it kept the owner's new line.
+    - Phone: **Edit**, added "Water the plants", **Done**; the desktop view showed it live. Selected "Laundry" → **Comment** → "Make this Saturday instead; Sunday is too full." → **Send**. The Assistant moved Laundry to Saturday and replied "I moved Laundry to Saturday…".
+- **Clarifying question:** Asked the Assistant to use its ask tool; it called `ask` with three choices. The question rendered inline ("Question · Waiting for an answer") and the rail showed "Inbox, 1 request waiting". On the phone, ☰ → Inbox → the row opened a bottom drawer with the choices; **Thai** → **Submit** turned the inline card into "Answered · Brett answered: Thai" on desktop, and the Assistant continued.
+- **Copyable drafts:** Asked for an SMS to a friend and an email to a restaurant. The answer used fenced code blocks; each has its own **Copy** button (always visible under `hover: none`, on hover otherwise). Tapping it under phone emulation showed the "Copied." status.
+
+### Friction and gaps
+
+1. **Bold does not render in answers.** The transcript's Markdown leaves `**text**` literal (no `<strong>` elements), and the model uses bold freely. A persona line ("no bold or italics") would clean up every answer.
+2. **Phone: the widget or document is one tab, the reply another.** A widget tap or a comment **Send** leaves you on that tab; the Assistant's reply lands on **Chat**. Fine for fire-and-forget actions, awkward for a back-and-forth.
+3. **Rendered task-list checkboxes are local only.** Ticking "Groceries" in the rendered document checked the box on screen, but the Markdown stayed `- [ ] Groceries` and the next render cleared it. Use a widget (shared `pi.state`) for checklists, or edit the text.
+4. **Document editing on a phone is raw Markdown** in a monospace editor; select → **Comment** is the friendlier phone path.
+5. **`ask` takes choices or a written reply, not both,** one question per call, with no expiry and no push. Nothing equals `ask_user`'s quick replies plus free text or its question doorbell; ROAM-9's doorbell would need to cover open Inbox requests.
+6. **No typed draft.** Drafts are code blocks the model must choose to use: no `email` / `sms` type, recipient, subject, or `mailto:` / `sms:` hand-off, and code blocks scroll horizontally instead of wrapping, so a long SMS needs scrolling to read on a phone. A persona rule ("put each external draft alone in a fenced code block") makes copying reliable; a one-tap hand-off needs a widget or a plugin entry kind.
+7. **`send_visual` has no static counterpart.** A widget covers charts and timelines (inline SVG, or a chart library over https), but it is a live frame in a tab rather than an image inline in the thread, and each visual is a `make` call.
+8. **Device-emulated frame sizing (unconfirmed on hardware).** Under Playwright's Chromium iPhone 15 emulation (device scale factor 3), the widget's document laid out at 131×180 CSS pixels inside a 393×539 iframe (393 ÷ 3), clipping the card; at 393×852 with scale factor 1 it laid out correctly. This matches Chromium's emulation of out-of-process sandboxed frames; confirm on a real phone before treating it as a Pi Roam bug.
+9. **The fresh Assistant session had no model.** The first prompt failed with "No model is chosen" although Home listed session defaults; choosing a model in the composer fixed it.
+
+### Consequences
+
+- **Widgets** fit interactive briefings and boards on desktop and phone: `pi.send` replaces quick-reply buttons, and shared `pi.state` keeps every device in sync.
+- **Markdown documents** fit a living plan or notes both sides edit; comments are the phone-friendly way to steer the Assistant.
+- **Inbox `ask`** covers structured clarifications; on a phone it relies on the ROAM-9 doorbell to be noticed.
+- **Drafts** work through fenced code blocks; a persona rule makes them reliable. A typed draft with `mailto:` / `sms:` hand-off is the one `../agent/` capability with no Pi Roam equivalent.
