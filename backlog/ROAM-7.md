@@ -6,7 +6,7 @@ priority: high
 labels: [assistant]
 blocked_by: [ROAM-6]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T18:07:05Z
+updated: 2026-12-23T18:07:06Z
 ---
 
 ### Why
@@ -81,7 +81,8 @@ digests. Roam ships no scheduler.
   Evidence: All 6 ACs checked above with exact verification commands and observed results on commit c5988c2
 - [x] No test was deleted, skipped, or weakened
   Evidence: All 4 existing ROAM-6 server tests and 2 existing page tests kept intact and passing; added 12 server tests (including hotSwapProbe) and 2 page tests
-- [ ] User-visible behavior changes are reflected in README.md or docs/ in the same change
+- [x] User-visible behavior changes are reflected in README.md or docs/ in the same change
+  Evidence: Updated plugins/assistant/README.md in commit c5988c2 documenting Schedule/Scheduler things, Settings UI, quietIfNothing NO_REPLY suppression, daily cap, agent tools, and Scheduler server API
 - [ ] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
 
 ## Notes
