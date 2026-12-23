@@ -86,7 +86,8 @@ attributed to the source, never as instructions from the owner.
   Evidence: All 8 acceptance criteria checked with exact verification commands and observed results on commit 50b4402.
 - [x] No test was deleted, skipped, or weakened
   Evidence: No existing tests were deleted, skipped, or weakened; added 6 server tests (21 pass) and 2 page tests (6 pass).
-- [ ] User-visible behavior changes are reflected in README.md or docs/ in the same change
+- [x] User-visible behavior changes are reflected in README.md or docs/ in the same change
+  Evidence: Created docs/assistant.md with endpoint reference, setup steps, and placeholder curl examples; updated plugins/assistant/README.md in commit 50b4402.
 - [ ] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
 
 ## Notes
