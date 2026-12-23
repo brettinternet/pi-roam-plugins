@@ -5,7 +5,7 @@ status: todo
 labels: [assistant]
 blocked_by: [ROAM-7, ROAM-9, ROAM-10]
 created: 2026-12-23T05:17:34Z
-updated: 2026-12-23T05:17:34Z
+updated: 2026-12-23T05:33:30Z
 ---
 
 ### Why
@@ -23,6 +23,14 @@ real source through MCP, uses memory, and reaches my phone.
 - `docs/assistant.md`: how to add a source, a schedule and a rule, with this briefing
   as the worked example.
 
+### Constraints
+
+- Pi Roam 1.11.0's `mcp.json` supports only `url`, or `command`/`args`/`cwd` (run on
+  This device); `headers`, `oauth`, `env` and `${NAME}` expansion are not supported
+  in `mcp.json` yet (`plugins/mcp/README.md`). Pick an MCP server that either signs
+  in via OAuth in Settings, needs no custom headers on a private network, or runs via
+  a stdio command on This device.
+
 ### Notes
 
 Mostly configuration and verification. Any code gap found here goes back to the item
@@ -30,7 +38,7 @@ that owns it rather than being patched around.
 
 ### References
 
-- Roam `plugins/mcp/README.md` (`mcp.json`, where servers run, tool naming)
+- Roam `plugins/mcp/README.md` (`mcp.json`, where servers run, tool naming, unsupported fields)
 
 ## Acceptance criteria
 
