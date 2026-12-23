@@ -6,7 +6,7 @@ priority: high
 labels: [dev]
 blocked_by: [ROAM-1]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T16:49:29Z
+updated: 2026-12-23T16:49:30Z
 ---
 
 ### Why
@@ -78,5 +78,6 @@ Building the real plugins.
   Evidence: Every checked AC (1-4) records its exact verification command and observed result.
 - [x] No test was deleted, skipped, or weakened
   Evidence: No existing test was deleted, skipped, or weakened; only docs/findings.md was added (commit 4652ab2).
-- [ ] User-visible behavior changes are reflected in README.md or docs/ in the same change
+- [x] User-visible behavior changes are reflected in README.md or docs/ in the same change
+  Evidence: Deliverable docs/findings.md committed in 4652ab2 and formatted with Prettier (task check:format passes).
 - [ ] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
