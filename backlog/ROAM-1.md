@@ -5,7 +5,7 @@ status: todo
 priority: high
 labels: [dev]
 created: 2026-12-23T05:13:44Z
-updated: 2026-12-23T05:17:30Z
+updated: 2026-12-23T05:31:26Z
 ---
 
 ### Why
@@ -18,10 +18,11 @@ can run a throwaway Pi without a global install.
 
 - Task targets that wrap the pinned binary with `--dir .pi-dev` (gitignored) and a
   fixed non-default port, so the dev Pi never collides with a default Pi on 8799:
-  `roam:start`, `roam:stop`, `roam:status`, `roam:login` (prints a fresh owner link),
-  `roam:apply`.
+  `roam:start`, `roam:stop`, `roam:status`, `roam:login` (runs `pi-roam start` against
+  the running dev Pi to print a fresh owner link via `owner-link`; there is no `login`
+  subcommand), `roam:apply`.
 - Register this repository as a folder plugin source of the dev Pi
-  (`pi-roam plugin install <repo>`), so edits show as pending and Apply loads them.
+  (`pi-roam plugin install <repo> --yes`), so edits show as pending and Apply loads them.
 - README section describing the loop.
 
 ### Out of scope
@@ -35,7 +36,8 @@ Sign a model provider in on the dev Pi's Home first run. Later items need a mode
 ### References
 
 - Roam `README.md` ("The command", `--dir`, `--port`)
-- Roam `docs/writing-plugins.md` steps 3 and 9, `docs/developing.md`
+- Roam `docs/writing-plugins.md` steps 3 and 9
+- Roam `plugins/sign-in/README.md` (owner link via `pi-roam` / `pi-roam start`)
 
 ## Acceptance criteria
 
