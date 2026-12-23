@@ -1,11 +1,11 @@
 ---
 id: ROAM-3
 title: Build a hardened container image for a headless Pi Roam server
-status: in-progress
+status: done
 priority: high
 labels: [deploy]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T07:25:40Z
+updated: 2026-12-23T07:25:41Z
 ---
 
 ### Why
