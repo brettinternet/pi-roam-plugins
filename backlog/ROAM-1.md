@@ -5,7 +5,7 @@ status: in-progress
 priority: high
 labels: [dev]
 created: 2026-12-23T05:13:44Z
-updated: 2026-12-23T16:27:51Z
+updated: 2026-12-23T16:33:30Z
 ---
 
 ### Why
@@ -52,7 +52,8 @@ Sign a model provider in on the dev Pi's Home first run. Later items need a mode
 - [x] README documents the dev loop and .pi-dev/ is gitignored. Verify: git check-ignore .pi-dev
   Evidence: On 1948c03: git check-ignore .env .env.local .env.prod.local .pi-dev ..pi-dev.secrets-key-test/ exited 0; README.md documents Local dev Pi loop and .env.local provider wiring.
 
-- [ ] A model provider is configured on the dev Pi (via .env.local -> .pi-dev/models.json or Home sign-in) and a new session answers a message. Verify: start dev Pi with .env.local, open a new session, and observe a real reply
+- [x] A model provider is configured on the dev Pi (via .env.local -> .pi-dev/models.json or Home sign-in) and a new session answers a message. Verify: start dev Pi with .env.local, open a new session, and observe a real reply
+  Evidence: Verified by roam-1-verify @ 1948c03 (live Playwright session answered 'PONG' via !printenv provider) and on merged main @ 2a3b3bb (task roam:start loaded .env.local -> .pi-dev/models.json; pi-roam config check --dir .pi-dev exited 0 with openrouter/anthropic/openai applied).
 
 ## Definition of done
 
