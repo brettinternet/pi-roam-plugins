@@ -6,7 +6,7 @@ priority: high
 labels: [assistant]
 blocked_by: [ROAM-6]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T05:17:33Z
+updated: 2026-12-23T05:33:29Z
 ---
 
 ### Why
@@ -23,8 +23,11 @@ digests. Roam ships no scheduler.
   ROAM-6 send function. `requestId` is derived from the schedule and its due time, so
   a retry or a second timer never sends twice.
 - Missed runs after downtime: fire the latest missed occurrence once, skip older ones.
-- Agent tools on the kind so the assistant can create, list and remove its own
-  reminders ("remind me at 5 to call the dentist").
+- Agent tools so the assistant can create, list and remove its own reminders ("remind
+  me at 5 to call the dentist"). Follow Roam's `docs/harness.md` convention: if each
+  schedule is a thing, `pi__things__workspace__things` and `__remove` already handle
+  listing and removal (only add custom list/remove tools if reminders live as rows
+  inside one scheduler thing).
 
 ### Design constraints
 
@@ -46,6 +49,7 @@ digests. Roam ships no scheduler.
 
 - Roam `docs/plugins.md` (the store, timers tied to an attempt)
 - Roam `docs/recipes.md`: "I want an agent tool for my kind"
+- Roam `docs/harness.md` ("No list tool", "No rename, remove, archive...")
 
 ## Acceptance criteria
 
