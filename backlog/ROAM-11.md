@@ -5,7 +5,7 @@ status: in-progress
 labels: [assistant]
 blocked_by: [ROAM-7, ROAM-10]
 created: 2026-12-23T05:17:34Z
-updated: 2026-12-23T20:22:11Z
+updated: 2026-12-23T21:15:20Z
 ---
 
 ### Why
@@ -56,7 +56,8 @@ that owns it rather than being patched around.
 
 ## Definition of done
 
-- [ ] task ci passes on the final commit
+- [x] task ci passes on the final commit
+  Evidence: mise exec -- task ci exited 0 on merged main commit edb4f0b (security: 0 leaks; check:code: 50 files clean, no findings; check:scripts + check:format clean; test:server 27 pass / 1 browser-gated skip / 0 fail; test:page 7/7 pass; test:tooling 6/6 pass); independent Verify: PASS @ 55736c9
 - [x] Every checked acceptance criterion has evidence naming the verification command and its result
   Evidence: AC1-3 evidence names commit 55736c9, the verification performed (pi-roam config check, Playwright Settings/transcript reads, curl to /events) and observed results
 - [x] No test was deleted, skipped, or weakened
