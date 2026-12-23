@@ -66,6 +66,8 @@ digests. Roam ships no scheduler.
 - [ ] A disabled schedule never fires, and the timer stops on Apply and shutdown. Verify: task test:server -- assistant (including the hot-swap probe)
 - [ ] The assistant creates, lists and removes reminders through its tools, and each shows in Settings where the owner can edit or disable it. Verify: on the dev Pi ask to be reminded in two minutes, see the reminder in Settings, and see the input arrive in the minute it is due
 
+- [ ] A quietIfNothing schedule whose answer is NO_REPLY is recorded as suppressed (no doorbell in ROAM-9), and hitting the daily automated send cap stops further scheduled fires and surfaces the cap state in Settings. Verify: task test:server -- assistant
+
 ## Definition of done
 
 - [ ] task ci passes on the final commit
