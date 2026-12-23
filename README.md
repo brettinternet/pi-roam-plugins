@@ -6,9 +6,10 @@ together, installed as a repository, or published individually to npm.
 
 ## Plugins
 
-| Plugin      | What it does                                                                      |
-| ----------- | --------------------------------------------------------------------------------- |
-| `assistant` | Seeds a private personal Assistant place and session with a persona and no shell. |
+| Plugin                                     | What it does                                                                        |
+| ------------------------------------------ | ----------------------------------------------------------------------------------- |
+| [`assistant`](plugins/assistant/README.md) | Seeds a private personal Assistant place and session with a persona and no shell.   |
+| [`memory`](plugins/memory/README.md)       | Curated long-term core memory and searchable dated recall notes for Pi Roam agents. |
 
 ## Quick start
 

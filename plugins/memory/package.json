@@ -1,0 +1,27 @@
+{
+	"name": "@brettinternet/pi-roam-memory",
+	"version": "0.1.0",
+	"description": "Curated long-term core memory and searchable recall notes for Pi Roam agents.",
+	"keywords": [
+		"pi-roam-plugin"
+	],
+	"license": "MIT",
+	"type": "module",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/brettinternet/pi-roam-plugins.git",
+		"directory": "plugins/memory"
+	},
+	"exports": {
+		"./contract": "./contract.ts"
+	},
+	"engines": {
+		"node": ">=26.15.1"
+	},
+	"peerDependencies": {
+		"@earendil-works/pi-roam": "^1.11.0"
+	},
+	"devDependencies": {
+		"@earendil-works/pi-roam": "1.11.0"
+	}
+}
