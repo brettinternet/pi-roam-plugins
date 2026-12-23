@@ -6,7 +6,7 @@ priority: high
 labels: [assistant, needs-human]
 blocked_by: [ROAM-6]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T06:27:48Z
+updated: 2026-12-23T16:48:42Z
 ---
 
 ### Why
@@ -83,3 +83,7 @@ Build one. Do not add a notifier abstraction until a second one is actually want
 - [ ] No test was deleted, skipped, or weakened
 - [ ] User-visible behavior changes are reflected in README.md or docs/ in the same change
 - [ ] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
+
+## Notes
+
+ROAM-2 findings (docs/findings.md): (Q1) Workspace.activity is a Followed member — call await ws.activity.watch(root) before reading answeredAt, wait for busy===0 && answeredAt>before, then read SessionControl.answer for NO_REPLY suppression. (Q7) Plain fetch() from server facets reaches external HTTPS endpoints with no policy blocking it. (Q8) Server code IS admitted to SessionPresence (non-person holds ignored in count/first), so suppress the doorbell when the owner is present; proactive answers never appear in Inbox and never show unread before the first visit, confirming the external deep-link doorbell is essential.
