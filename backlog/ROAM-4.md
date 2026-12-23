@@ -5,39 +5,49 @@ status: todo
 labels: [deploy]
 blocked_by: [ROAM-3]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T05:17:33Z
+updated: 2026-12-23T05:32:22Z
 ---
 
 ### Why
 
 A homelab deployment should be reproducible from files, not from clicks. Roam reads
-`pi.json`, `mcp.json` and `models.json` from the Pi's config folder and from device
-policy (`/etc/pi/` on Linux), and accepts secrets only as `"$NAME"` or `"!command"`
-references.
+`pi.json`, `mcp.json` and `models.json` from the Pi's config folder
+(`$XDG_CONFIG_HOME/pi/server/default/` on Linux) and from device policy (`/etc/pi/` on
+Linux), and resolves provider keys via `"$NAME"` (login shell) or `"!command"` (server
+environment).
 
 ### Scope
 
-- `deploy/config/pi.json` example: `host`, `port`, and the `plugins` section
-  (`sources` naming this repository, `off` for what self-hosting does not use, such as
-  Radius remote access and Radius backup).
+- `deploy/config/pi.json` example: `port`, the `plugins` section (`sources` naming
+  this repository, `off` containing `pi.radius` so Radius remote access/sync/models
+  stay off), and `kinds` defaults/locks as needed. Note `pi.json` has no `host`
+  field (`schemas/pi-roam.schema.json`), and `pi.backup` is base-locked always-on
+  ("backups need it") so it cannot be placed in `plugins.off` (leave its target unset
+  or set a local folder target).
 - How this repository's plugins reach the container: a pinned git source or a
   bind-mounted folder source. Pick one and record why. A git source installs at start
   and needs the network on first start; a folder source needs `node_modules` installed
   by us, since Roam never runs npm in a plugin folder.
-- A model provider declared in `models.json` with its key as a `"$NAME"` reference
-  resolved from the container environment.
+- A model provider declared in `models.json` with its key as a `"!command"` reference
+  (for example `"!cat /run/secrets/provider_api_key"` or `"!printenv PROVIDER_API_KEY"`),
+  which runs with the server's environment. Do not rely on `"$NAME"` in a headless
+  container: `pi.shell-env` spawns a login shell with a minimal environment and ignores
+  variables exported to the container process.
 - `pi-roam config check` as the validation step.
 
 ### Constraints
 
-- Tracked examples use placeholders only (`roam.example.com`, `$PROVIDER_API_KEY`).
-- Roam never writes to the config folder; mount it read-only.
+- Tracked examples use placeholders only (`roam.example.com`, `/run/secrets/provider_api_key`).
+- Roam never writes to the config folder; mount it read-only (with owner/root permissions
+  and no group/other write bits).
 
 ### References
 
 - Roam `README.md` ("Config files")
 - Roam `docs/writing-plugins.md` step 5, `schemas/pi-roam.schema.json`
 - Roam `plugins/providers/README.md` (`models.json`, key forms)
+- Roam `plugins/shell-env/README.md` (why `"$NAME"` does not read container env)
+- Roam `plugins/radius/README.md`, `plugins/backup/README.md`
 
 ## Acceptance criteria
 
