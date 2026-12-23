@@ -56,7 +56,7 @@ the private homelab repository.
 - [ ] deploy/compose.example.yaml brings up the proxy and the Pi, the page loads over HTTPS at the configured name and the /chord WebSocket connects. Verify: docker compose -f deploy/compose.example.yaml up -d with a local test name, open the page, and see status 101 on /chord in the browser network panel
 - [ ] Roam is reachable only through the proxy. Verify: docker compose ps shows no published port for the Pi service, and curl to the Pi port on the host fails
 - [ ] TLS at the proxy negotiates a hybrid post-quantum key exchange, or docs/deploy.md states plainly that the chosen proxy cannot. Verify: openssl s_client -connect NAME:443 -groups X25519MLKEM768 completes the handshake
-- [ ] The public address persists: after a restart without --public-host the page still loads at the name and invite links open there. Verify: docker compose restart, reload, and copy an invite link
+- [ ] The public address persists across restarts: after adding the host name in Public address and restarting, the page still loads at the name and invite links open there. Verify: docker compose restart, reload, and copy an invite link
 - [ ] Nothing goes through Radius. Verify: the Radius connection in Settings shows signed out and the server log shows no request to radius.pi.dev during a session
 - [ ] Human: deploy to the homelab at the real domain from the private homelab repository, sign in on the phone with an owner link, install the page to the Home Screen, and open a session off the home network. Expected: the session streams an answer on cellular
 
