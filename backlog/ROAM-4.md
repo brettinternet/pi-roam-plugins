@@ -72,6 +72,7 @@ environment).
 - [ ] task ci passes on the final commit
 - [x] Every checked acceptance criterion has evidence naming the verification command and its result
   Evidence: All 6 acceptance criteria checked with concrete verification commands and results on commit d4a9fd3.
-- [ ] No test was deleted, skipped, or weakened
+- [x] No test was deleted, skipped, or weakened
+  Evidence: mise exec -- task test:tooling passed 4/4 tests; no test was deleted, skipped, or weakened.
 - [ ] User-visible behavior changes are reflected in README.md or docs/ in the same change
 - [ ] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
