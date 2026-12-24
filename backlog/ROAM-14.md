@@ -3,9 +3,8 @@ id: ROAM-14
 title: Move agent shells to a credential-free sandbox machine
 status: todo
 labels: [deploy, multiplayer]
-blocked_by: [ROAM-5]
 created: 2026-12-23T05:17:34Z
-updated: 2026-12-23T05:33:32Z
+updated: 2026-12-24T19:11:21Z
 ---
 
 ### Why
