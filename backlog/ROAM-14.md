@@ -4,7 +4,7 @@ title: Move agent shells to a credential-free sandbox machine
 status: in-progress
 labels: [deploy, multiplayer]
 created: 2026-12-23T05:17:34Z
-updated: 2026-12-24T19:39:23Z
+updated: 2026-12-24T19:39:24Z
 ---
 
 ### Why
@@ -65,7 +65,8 @@ container network only.
   Evidence: git show 90eca25 --stat: no test files touched.
 - [x] User-visible behavior changes are reflected in README.md or docs/ in the same change
   Evidence: docs/deploy.md "Agent sandbox machine" (architecture, set up, verify, PQ transport), pi.json description updated, docs/findings.md section 9, README Deploy paragraph.
-- [ ] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
+- [x] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
+  Evidence: git show 90eca25 | grep for the test public key, container IDs, and personal hosts -> none; docs use ssh-ed25519 AAAA... placeholder and roam.example.com; lefthook betterleaks: no leaks found.
 
 ## Notes
 
