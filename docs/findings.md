@@ -182,6 +182,35 @@ Verification of the eight Pi Roam (`@earendil-works/pi-roam@1.11.0`) primitives 
 
 ---
 
+## 9. Agent shell on This device
+
+**Question:** with coding tools on for `This device`, can an agent's `bash` read the Pi data
+directory?
+
+**Answer:** yes
+
+### Evidence
+
+- Ran the `deploy/compose.example.yaml` stack (`pi-roam:dev`, read-only root, `cap_drop: ALL`,
+  `no-new-privileges`), switched Global **Coding tools** → **Run commands** on, and asked an
+  agent in a session without a project (working on This device) to use only `bash`:
+  `hostname; id; ls -la /data/pi/pis/default/server` and a read-only `node:sqlite` open of
+  `/data/pi/pis/default/server/store.sqlite`.
+- **Observed:** the command ran in the `pi-roam` container as `uid=1000(node)`, listed
+  `store.sqlite`, `search.sqlite`, `memory-fts.sqlite`, `last-apply.json` and their WAL files
+  (mode `0600`, owner `node`), and opened `store.sqlite` (`{ n: 173 }` rows in `sqlite_master`).
+  An agent with terminal tools on read the same directory listing through a terminal.
+- Cause: the server, its session workers and the agent's shell are one OS user in one container;
+  Roam hides `/data` from agents' file tools by convention, not by an OS boundary.
+
+### Consequences
+
+- **ROAM-14:** agents must never get a shell or terminal on This device. Global coding and
+  terminal tools are switched off, and agents work in a credential-free `sandbox` container added
+  as an SSH host (`docs/deploy.md`, "Agent sandbox machine").
+
+---
+
 ## Assistant UI primitives
 
 How Pi Roam 1.11.0's built-in rich primitives serve solo personal-assistant workflows on desktop and phone, compared with `../agent/`'s bespoke `send_visual`, `ask_user`, and `create_draft` tools. Verified on a live local dev Pi (`ROAM_DEV_DIR=.pi-dev-roam-20 ROAM_DEV_PORT=8920 task roam:start`) in the seeded Assistant session with Claude Sonnet 5.6, driven through Playwright on a desktop viewport (1280×720) and a phone viewport (393×852, and iPhone 15 device emulation with touch).

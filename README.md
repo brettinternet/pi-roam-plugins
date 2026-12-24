@@ -90,7 +90,8 @@ pi-roam plugin install npm:@brettinternet/pi-roam-<name>
 Build and run a hardened headless Pi Roam container image with `deploy/Dockerfile` and
 reproducible file-based configuration in `deploy/config/`. See [docs/deploy.md](docs/deploy.md)
 for the install route, hardening flags, `--read-only` mounts, plugin rollout, model provider
-secrets, backup/restore drill, and healthcheck.
+secrets, backup/restore drill, healthcheck, and the credential-free sandbox machine that runs
+agents' shells over SSH.
 
 ## Fast feedback & checks
 

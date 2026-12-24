@@ -44,6 +44,9 @@ services:
     command:
       - node
       - /etc/pi-roam/loopback-bridge.mjs
+    environment:
+      # Bridge only the proxy's connections: the sandbox shares sandbox-net.
+      ROAM_BRIDGE_ALLOW: proxy
     restart: unless-stopped
     read_only: true
     cap_drop:
@@ -53,6 +56,7 @@ services:
     mem_limit: 2g
     networks:
       - pi-roam-net
+      - sandbox-net
     volumes:
       - pi-roam-data:/data
       - pi-roam-backup:/backup
@@ -65,8 +69,68 @@ services:
       - /data/cache:rw,noexec,nosuid,uid=1000,gid=1000,mode=0700,size=256m
       - /tmp:rw,noexec,nosuid,size=256m
 
+  # Credential-free machine for the agents' shells, added to the Pi as an SSH
+  # host (sandbox:2222, user agent, Pi's key). See docs/deploy.md.
+  sandbox:
+    image: pi-roam-sandbox:dev
+    build:
+      context: ./sandbox
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    cap_add:
+      # sshd: privilege separation and switching to `agent`
+      - SETUID
+      - SETGID
+      - SYS_CHROOT
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 2g
+    pids_limit: 512
+    environment:
+      # Pi's public key, shown when you add the SSH host (Pi's key).
+      SANDBOX_AUTHORIZED_KEYS: "${ROAM_SANDBOX_AUTHORIZED_KEYS:-}"
+      SANDBOX_PROXY: http://egress:8888
+    networks:
+      - sandbox-net
+    volumes:
+      - sandbox-ssh:/etc/ssh/sandbox
+      - sandbox-home:/home/agent
+    tmpfs:
+      - /run:rw,nosuid,size=16m
+      - /tmp:rw,nosuid,size=512m
+
+  # The sandbox's only way out: an allowlisting HTTP(S) forward proxy.
+  egress:
+    image: pi-roam-egress:dev
+    build:
+      context: ./egress
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m
+    networks:
+      - sandbox-net
+      - egress-net
+    volumes:
+      - ./egress/tinyproxy.conf:/etc/tinyproxy/tinyproxy.conf:ro
+      - ./egress/allowlist:/etc/tinyproxy/allowlist:ro
+    tmpfs:
+      - /run:rw,noexec,nosuid,size=1m
+      - /tmp:rw,noexec,nosuid,size=16m
+
 networks:
   pi-roam-net:
+    driver: bridge
+  # No route out: the sandbox reaches only pi-roam's SSH client and egress.
+  sandbox-net:
+    driver: bridge
+    internal: true
+  egress-net:
     driver: bridge
 
 volumes:
@@ -74,3 +138,5 @@ volumes:
   caddy-config:
   pi-roam-data:
   pi-roam-backup:
+  sandbox-ssh:
+  sandbox-home:
