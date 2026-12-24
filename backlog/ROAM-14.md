@@ -63,7 +63,8 @@ container network only.
   Evidence: AC #1-#6 each name the verification command or UI step and its observed result.
 - [x] No test was deleted, skipped, or weakened
   Evidence: git show 90eca25 --stat: no test files touched.
-- [ ] User-visible behavior changes are reflected in README.md or docs/ in the same change
+- [x] User-visible behavior changes are reflected in README.md or docs/ in the same change
+  Evidence: docs/deploy.md "Agent sandbox machine" (architecture, set up, verify, PQ transport), pi.json description updated, docs/findings.md section 9, README Deploy paragraph.
 - [ ] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
 
 ## Notes
