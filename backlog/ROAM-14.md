@@ -4,7 +4,7 @@ title: Move agent shells to a credential-free sandbox machine
 status: in-progress
 labels: [deploy, multiplayer]
 created: 2026-12-23T05:17:34Z
-updated: 2026-12-24T19:11:26Z
+updated: 2026-12-24T19:39:21Z
 ---
 
 ### Why
@@ -43,7 +43,8 @@ container network only.
 
 ## Acceptance criteria
 
-- [ ] The baseline is recorded in docs/findings.md: whether bash on This device can read the Pi data directory. Verify: with coding tools on in a test session, ask the agent to list the data directory and record the result
+- [x] The baseline is recorded in docs/findings.md: whether bash on This device can read the Pi data directory. Verify: with coding tools on in a test session, ask the agent to list the data directory and record the result
+  Evidence: Live roam14 compose stack (90eca25 config): switched Global Coding tools > Run commands on, asked an agent in a no-project session on This device to use only bash: hostname; id; ls -la /data/pi/pis/default/server; node:sqlite readOnly open of store.sqlite. Result: ran in pi-roam container as uid=1000(node), listed store.sqlite/search.sqlite/memory-fts.sqlite (+WAL), opened store.sqlite ({ n: 173 } sqlite_master rows); a terminal showed the same. Answer YES recorded in docs/findings.md section 9 "Agent shell on This device". Switch restored off afterward.
 - [ ] The sandbox container is an SSH host machine of the Pi and Test connection passes every step. Verify: run Test connection in its Settings
 - [ ] A session in the demo place runs its commands in the sandbox. Verify: ask the agent for hostname and id and compare with docker exec on both containers
 - [ ] No session gets a shell or terminal on This device. Verify: a session outside the demo place has neither bash nor terminal__* tools, and both pi.tools.coding and pi.terminals.tools (or This device) are disabled at Global
