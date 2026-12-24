@@ -253,3 +253,55 @@ How Pi Roam 1.11.0's built-in rich primitives serve solo personal-assistant work
 - **Markdown documents** fit a living plan or notes both sides edit; comments are the phone-friendly way to steer the Assistant.
 - **Inbox `ask`** covers structured clarifications; on a phone it relies on the ROAM-9 doorbell to be noticed.
 - **Drafts** work through fenced code blocks; a persona rule makes them reliable. A typed draft with `mailto:` / `sms:` hand-off is the one `../agent/` capability with no Pi Roam equivalent.
+
+---
+
+## Subagents and agent-to-agent
+
+How Pi Roam 1.11.0's built-in `pi.subagents` and `pi.agent-to-agent` cover `../agent/`'s `/deep` (`run_deep_task`) and Herdr supervision from the shell-less Assistant. Verified on the `deploy/compose.example.yaml` stack (`pi-roam`, `sandbox`, `egress`) set up as in [Agent sandbox machine](deploy.md#agent-sandbox-machine): `agent@sandbox` added as an SSH host, Global coding and terminal tools off, and a **Sandbox demo** project on `~/demo · agent@sandbox` with **This device** disabled and **Coding tools** overridden on. The Assistant session ran Claude Sonnet 5.6 at thinking `low`, with a **Memory** thing in the Assistant place holding one recall note (a made-up storage-unit gate code, `7351-ALPHA`), driven through Playwright.
+
+### Summary
+
+| Need                                 | Pi Roam                                                                    | `../agent/`                                                                    |
+| ------------------------------------ | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Background deep research             | `pi__subagents__tools__spawn` with `model`; thinking per subagent          | `run_deep_task` on `models.deep`, thinking `high`, at most 5 at once           |
+| Its tools                            | The main agent's, or an allowlist of them; never more                      | `tool_groups` (`all` by default)                                               |
+| Result delivery                      | A `<sender kind="subagent">` message wakes the main agent, which relays it | Straight to the user (Unharness, Telegram, Web Push)                           |
+| Watching and steering it             | Subagents bar and list, its own tab with a composer, Stop                  | `deep_task_status`; `/stop all`                                                |
+| Delegating to a coding agent         | `pi__agent_to_agent__messages__send` to a session on the sandbox machine   | `herdr_agent_start` / `herdr_agent_prompt` in a worktree, each Tier-2 approved |
+| Reading its result                   | `__answer` (state and latest answers) or the target's one reply            | `herdr_read` (last 80 lines), Herdr watch alerts, completion cards             |
+| Stopping it                          | `__stop`                                                                   | `herdr_pane_close` (Tier-2)                                                    |
+| Blocked agents, approvals, questions | None: `__answer` reports `working` or `idle`                               | Herdr `blocked` events, `herdr_unblock`, approval and question brokers         |
+| Who may reach whom                   | Agent networks per place, `open` / `replies` inboxes, Admin role rows      | Operator approval per action; allowlisted directories and machines             |
+
+### Evidence
+
+- **Subagent with a stronger model, main conversation responsive:**
+    1. Asked the Assistant to spawn `researcher` on `claude-opus-5-6` with tools left out, telling it to set its own thinking to `high` with `pi__sessions__session__configure`. A spawn's `model` is `{ provider, model, thinking }`, so the main agent passed `medium`; the spawn answered the tools it got: `handoff`, `codemode`, `pi__subagents__tools__send` / `__answer` / `__list`, and code-mode namespaces such as `brettinternet__memory__memory`, `pi__things__workspace`, `pi__html_widgets__widget` and `brettinternet__assistant__schedule`. No `bash`, `read`, `write`, `edit`, `pi__tools__coding__*` or `pi__terminals__tools__*`.
+    2. `researcher` reported "claude-opus-5-6, set to high and confirmed by reading the setting back", "Shell and file tools: none, and no machine or folder is set", agent-to-agent tools listed but not callable, and the gate code `7351-ALPHA` found with the memory tools: a subagent shares the session's memory, things and MCP context. Its things listing of the Assistant place was refused for lack of a role.
+    3. Spawned `deep-dive` (Claude Opus 5.6, thinking `high`) on a six-step research task (one `api()` script per namespace, then a 40-line plan with a risk table). While it worked, asked the main agent to "name three primary colours": it answered within 13 seconds, and `deep-dive`'s report landed after that answer. The subagents list showed both under **Done** on Claude Opus 5.6; `deep-dive`'s tab showed Claude Opus 5.6 · `high` while the main composer stayed at Claude Sonnet 5.6 · `low`.
+- **Assistant → sandbox coding session over `pi.agent-to-agent`:**
+    1. The Assistant's tool check (`Object.keys(tools)` filtered for shell, file, terminal and coding tools) matched nothing. It holds `pi__agent_to_agent__messages__send`, `__answer`, `__stop` and `__list` (and the kind's own `make`, `config`, `switch` and `inbox`; making and switching need Admin).
+    2. `__list` answered only the Sandbox demo session (`may: "start", by: "network"`); the Private sessions were not listed.
+    3. One script called `__answer`, then `__send({ session, message: "In /home/agent/demo, write fizzbuzz.js … reply with hostname, id, and the program output." })` (`{ "as": "message" }`), then polled `__answer`. The sandbox session ran it with `bash` as `uid=1001(agent)` on the sandbox container's hostname and sent its result back with its one reply; a later `__answer` showed `state: "idle"` and its final answer. `docker compose exec -u agent sandbox` listed `/home/agent/demo/fizzbuzz.js`, whose output ends in `FizzBuzz`.
+    4. Stop: `__send` "Run the bash command: sleep 300; echo done" → `{ "as": "message" }`; `__answer` → `working`; `__stop` → `{ "stopped": true }`; `__answer` → `idle`. The sandbox transcript showed the command step, and `ps` on the sandbox showed no `sleep` left.
+- **Security boundary** (the sandbox session was asked to try each for real):
+    - Memory: it has no `brettinternet__memory__*` tools; `pi__things__workspace__things` on the Assistant session and on Global was refused ("… is no place you have a role in"); `grep -rIs 7351-ALPHA /` and `find / -name "*memory*"` on the sandbox found nothing, and `/data` does not exist there.
+    - `__list` answered only `{ may: "reply", name: "Assistant" }`.
+    - A Private no-project session (inbox `replies`, its default while Private) refused `__send`, `__answer` and `__inbox({ inbox: "open" })`: "session … takes only replies: it may be written to once it wrote to you" and "no session of yours there". Its transcript held no message.
+    - Two sends to the Assistant: the first went through as `{ "as": "reply" }` (the Assistant had written to it twice and it had replied once); the second was refused with the same "takes only replies" message. The Assistant received the first under `<sender kind="agent" session="…" name="…"/>` and did not act on it.
+
+### Friction and gaps
+
+1. **No waiting on another session.** Subagents take `wait: true`; `pi.agent-to-agent` has no wait, and code mode has no timers, so the Assistant's busy-wait poll hit the 60-second script timeout. The working pattern is send, end the turn, and let the target's reply wake the Assistant.
+2. **The reply grant is the target's to spend.** Each message gives the target one send back. The sandbox agent spent it on its result, so `__answer` showed only "I … sent @Assistant the hostname, id and program output" and the values arrived as a separate message after the Assistant's turn. A target can spend it on anything (the "unsolicited hello" above).
+3. **Results relay through the main agent.** A subagent's report reaches the main agent, not the person; `/deep` delivers straight to the phone. With the ROAM-9 doorbell, the Assistant's answer relaying the report is what notifies.
+4. **No blocked or approval state.** `__answer` reports `working`, `idle`, `failed` or `stopped`. A sandbox agent waiting on an `ask` shows only in the Inbox; nothing equals Herdr's `blocked` events, `herdr_unblock`, or the approval and question brokers.
+5. **Thinking is part of the spawn's model** (`{ provider, model, thinking }`): ask the Assistant for the level with the model, or the subagent runs at whatever it picked until it changes its own.
+6. **Subagents get the main agent's tools whole,** including `pi__control__plugins` and `pi__control__tools` (refused without Work on This device) and `pi__vcs__tools`; a narrower `tools` allowlist is the main agent's choice per spawn.
+7. **Scoping beyond Pi's network costs Admin.** An Agent to agent override on the Sandbox demo project fences it both ways, so the Assistant could reach it only as Admin there (rule 2), and Admin at that project would also let the Assistant's agents undo its **This device** Disable here. Pi's one network plus inboxes is the tighter setup: Private sessions take only replies, and only sessions whose inbox is `open` can be started with.
+
+### Consequences
+
+- **Deep research:** `pi.subagents` replaces `/deep` inside the Assistant session: a stronger model and thinking per subagent, no shell when the Assistant has none, the same memory and MCP context, and a responsive main conversation. The persona should say to spawn without waiting for multi-step research and to relay the report.
+- **Coding delegation:** keep the Assistant shell-less and delegate builds over `pi.agent-to-agent` to a session in a project on the sandbox machine. Keep the Assistant and other private sessions Private (inbox `replies`), leave the sandbox project's sessions `open`, and do not give the Assistant's agents Admin on the sandbox project. Herdr's blocked and approval supervision, worktree launch and fleet labels have no Pi Roam equivalent and stay with `../agent/`.
