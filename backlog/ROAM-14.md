@@ -1,10 +1,10 @@
 ---
 id: ROAM-14
 title: Move agent shells to a credential-free sandbox machine
-status: todo
+status: in-progress
 labels: [deploy, multiplayer]
 created: 2026-12-23T05:17:34Z
-updated: 2026-12-24T19:11:21Z
+updated: 2026-12-24T19:11:26Z
 ---
 
 ### Why
