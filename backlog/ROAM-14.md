@@ -57,3 +57,7 @@ container network only.
 - [ ] No test was deleted, skipped, or weakened
 - [ ] User-visible behavior changes are reflected in README.md or docs/ in the same change
 - [ ] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
+
+## Notes
+
+Unblocked from ROAM-5: ROAM-5's deploy/compose.example.yaml and docs/deploy.md are already merged on main (34bc0fc); ROAM-5 remains open only for live homelab AC #6, which ROAM-14 does not require.
