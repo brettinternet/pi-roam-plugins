@@ -4,7 +4,7 @@ title: Move agent shells to a credential-free sandbox machine
 status: in-progress
 labels: [deploy, multiplayer]
 created: 2026-12-23T05:17:34Z
-updated: 2026-12-24T19:39:22Z
+updated: 2026-12-24T19:39:23Z
 ---
 
 ### Why
@@ -59,7 +59,8 @@ container network only.
 ## Definition of done
 
 - [ ] task ci passes on the final commit
-- [ ] Every checked acceptance criterion has evidence naming the verification command and its result
+- [x] Every checked acceptance criterion has evidence naming the verification command and its result
+  Evidence: AC #1-#6 each name the verification command or UI step and its observed result.
 - [ ] No test was deleted, skipped, or weakened
 - [ ] User-visible behavior changes are reflected in README.md or docs/ in the same change
 - [ ] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
