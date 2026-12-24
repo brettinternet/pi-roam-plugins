@@ -4,7 +4,7 @@ title: Move agent shells to a credential-free sandbox machine
 status: in-progress
 labels: [deploy, multiplayer]
 created: 2026-12-23T05:17:34Z
-updated: 2026-12-24T19:39:24Z
+updated: 2026-12-24T20:10:06Z
 ---
 
 ### Why
@@ -58,7 +58,8 @@ container network only.
 
 ## Definition of done
 
-- [ ] task ci passes on the final commit
+- [x] task ci passes on the final commit
+  Evidence: mise exec -- task ci exited 0 on merged main commit 144d3b6 (security: 0 leaks; check:code: clean, no findings; check:scripts + check:format clean; test:server 27 pass / 1 browser-gated skip / 0 fail; test:page 7/7 pass; test:tooling 6/6 pass); independent Verify: PASS @ 90eca25
 - [x] Every checked acceptance criterion has evidence naming the verification command and its result
   Evidence: AC #1-#6 each name the verification command or UI step and its observed result.
 - [x] No test was deleted, skipped, or weakened
