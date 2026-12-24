@@ -1,0 +1,28 @@
+# sshd for the agents' sandbox machine. Only Pi's key signs in, as `agent`.
+Port 2222
+HostKey /etc/ssh/sandbox/ssh_host_ed25519_key
+AuthorizedKeysFile /run/sandbox/authorized_keys
+
+# Hybrid post-quantum key exchange only (ML-KEM-768 with X25519): a client
+# without it cannot connect.
+KexAlgorithms mlkem768x25519-sha256
+# 256-bit symmetric ciphers and MACs only.
+Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com
+MACs hmac-sha2-512-etm@openssh.com
+
+AllowUsers agent
+PermitRootLogin no
+PubkeyAuthentication yes
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+UsePAM no
+PermitUserEnvironment no
+StrictModes yes
+
+AllowAgentForwarding no
+X11Forwarding no
+PermitTunnel no
+GatewayPorts no
+
+PrintMotd no
+Subsystem sftp internal-sftp

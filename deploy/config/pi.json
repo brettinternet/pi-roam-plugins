@@ -7,6 +7,9 @@
 		"updateChecks": false
 	},
 	"kinds": {
+		"pi.tools.coding": {
+			"value": { "disabled": ["read", "write", "edit", "bash", "manage"] }
+		},
 		"pi.backup.backup": {
 			"value": {
 				"enabled": true,

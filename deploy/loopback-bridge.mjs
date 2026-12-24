@@ -4,14 +4,36 @@
 // Pi Roam's port on the host.
 
 import { spawn } from "node:child_process";
+import { lookup } from "node:dns/promises";
 import net from "node:net";
 
 const bridgePort = Number(process.env.ROAM_BRIDGE_PORT ?? 8798);
 const roamPort = Number(process.env.ROAM_PORT ?? 8799);
+// When set, only connections from this host name's addresses (the proxy) are
+// bridged, so other containers sharing a network with pi-roam (the sandbox)
+// cannot reach Pi Roam's listener.
+const allowHost = process.env.ROAM_BRIDGE_ALLOW ?? "";
 
 const child = spawn("pi-roam", ["server"], { stdio: "inherit" });
 
-const server = net.createServer((client) => {
+async function allowed(address) {
+	if (allowHost === "") return true;
+	try {
+		const addresses = await lookup(allowHost, { all: true });
+		return addresses.some((entry) => entry.address === address?.replace(/^::ffff:/, ""));
+	} catch {
+		return false;
+	}
+}
+
+const server = net.createServer(async (client) => {
+	client.on("error", () => client.destroy());
+	client.pause();
+	if (!(await allowed(client.remoteAddress))) {
+		client.destroy();
+		return;
+	}
+	if (client.destroyed) return;
 	const upstream = net.connect(roamPort, "127.0.0.1");
 	client.pipe(upstream);
 	upstream.pipe(client);

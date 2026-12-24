@@ -73,9 +73,10 @@ docker build -f deploy/Dockerfile -t pi-roam:dev .
 
 - `deploy/config/pi.json`: sets `port: 8799`, loads this repository's plugins from the
   bind-mounted `/plugins` folder, turns `pi.radius` off (keeping Radius remote access, sync,
-  models, and tools disabled), disables automatic source update checks, and locks
-  `kinds["pi.backup.backup"]` to a local `folder` target at `/backup` on `This device` (outside
-  `/data`).
+  models, and tools disabled), disables automatic source update checks, switches every Global
+  coding tool off (`kinds["pi.tools.coding"]`, see [Agent sandbox machine](#agent-sandbox-machine)),
+  and locks `kinds["pi.backup.backup"]` to a local `folder` target at `/backup` on `This device`
+  (outside `/data`).
 - `deploy/config/models.json`: declares model providers with `"!command"` key resolution
   (`"!cat /run/secrets/provider_api_key"`).
 - `deploy/config/plugins/.gitkeep`: keeps `/config/pi/server/default/plugins` present on the
@@ -421,9 +422,118 @@ the restored sessions are present. Save the Pi's recovery key (shown in Global �
 Settings) if you also want stored logins in the vault carried over; without it, sessions and
 server data restore and providers declared in `models.json` remain active via `"!command"`.
 
-## Security boundary
+## Agent sandbox machine
 
-This container isolates the host from Pi Roam. It does **not** isolate an agent's shell running
-on `This device` from Pi Roam's own data and secrets in `/data`, because both run as uid `1000`
-inside the same container. Run agent shells on a separate sandbox machine over SSH when
-stronger isolation is required.
+Agents' shells never run in the `pi-roam` container. With coding or terminal tools on for
+`This device`, an agent's `bash` runs as uid `1000` beside the server and reads Pi Roam's stores,
+sign-ins, and vault in `/data` (see [docs/findings.md](findings.md#9-agent-shell-on-this-device)).
+Instead, `deploy/compose.example.yaml` runs a second, credential-free container, `sandbox`, that
+Pi reaches as an SSH host, and the tools are switched off everywhere else.
+
+### Architecture
+
+- **`sandbox`** (`deploy/sandbox/`): the same `node:26.15.1-trixie-slim` base as Pi Roam (Debian
+  13, glibc, same arch) with `openssh-server`, `git`, and `curl`. `sshd` listens on `2222`,
+  admits only user `agent` (uid `1001`) with Pi's key, and accepts no password. It holds no
+  provider key, sign-in, vault, or Pi data folder; its only private key is `sshd`'s own host key
+  (root-only, unreadable by `agent`). Pi's public key comes from `ROAM_SANDBOX_AUTHORIZED_KEYS`
+  and is written at each start to root-owned `/run/sandbox/authorized_keys`, so `agent` cannot
+  add keys. The host key persists on the `sandbox-ssh` volume so Pi's trusted fingerprint
+  survives restarts; `agent`'s home (projects and pi-env's staged daemon) is the `sandbox-home`
+  volume.
+- **`sandbox-net`** (`internal: true`): no route out. Only `pi-roam` (its SSH client) and
+  `egress` share it with the sandbox. `pi-roam`'s loopback bridge sets
+  `ROAM_BRIDGE_ALLOW: proxy`, so it drops connections from any address but Caddy's and the
+  sandbox cannot reach Pi Roam's listener.
+- **`egress`** (`deploy/egress/`): a `tinyproxy` forward proxy, the sandbox's only way out. It
+  reaches only the hosts in `deploy/egress/allowlist` (npm registry and GitHub) over HTTPS
+  (`CONNECT` to `443`) or HTTP, and refuses everything else with `403`. `sshd` sets
+  `HTTP(S)_PROXY` for every session. Add a line to the allowlist (an anchored extended regex) for
+  each host a demo needs.
+
+### Set up
+
+1. Start the stack as in [Start the stack](#start-the-stack), sign in, and open Global
+   **Settings** → **Things** → **New here** → **SSH host**. Choose **Pi's key** and copy the
+   public key it shows.
+2. Restart the sandbox with that key:
+
+    ```sh
+    ROAM_SANDBOX_AUTHORIZED_KEYS='ssh-ed25519 AAAA... pi-roam-ssh' \
+      docker compose -f deploy/compose.example.yaml up -d sandbox
+    ```
+
+3. Fill **Host** `sandbox`, **Port** `2222`, **User** `agent`, then **Test connection**. Compare
+   the fingerprint with the sandbox's own before **Trust this key**:
+
+    ```sh
+    docker compose -f deploy/compose.example.yaml exec sandbox \
+      ssh-keygen -lf /etc/ssh/sandbox/ssh_host_ed25519_key.pub
+    ```
+
+    All four steps pass (Reach the host, Host key, Sign in, Pi on the host: `linux aarch64` or
+    `x86_64`, home `/home/agent`). Click **Make**.
+
+4. Switch the agents' tools off at Global. `deploy/config/pi.json` already turns off every
+   **Coding tools** switch (`read`, `write`, `edit`, `bash`, and `manage`). Terminal tools take no
+   value from `pi.json` (`pi-roam config check`: "Values and locks are only for a kind Pi keeps
+   one thing of"), so in Global **Settings** → **Agent tools** → **Terminal tools**, switch every
+   tool off, including **Agents pick their own tools**.
+5. Make the demo place: **New project…** with its folder on the sandbox (for example
+   `/home/agent/demo` on `agent@sandbox`). In the project's **Settings**:
+    - **Machines** → **This device** → **Disable here**, so its sessions can work only on the
+      sandbox.
+    - **Agent tools** → **Coding tools** → **Override here**, with **Read**, **Write**, **Edit**,
+      and **Run commands** checked.
+    - **Agent tools** → **Terminal tools** → **Override here**, with every terminal tool checked.
+
+The Global coding tools value carries no lock, because a locked value would stop the demo
+place's override from applying. A person at Editor could switch Global's tools on again; keep
+Editor at Global to owners.
+
+### Verify
+
+- A session in the demo place runs on the sandbox: asking the agent for `hostname; id` returns
+  the sandbox's container ID and `uid=1001(agent)`, matching
+  `docker compose exec -u agent sandbox sh -c 'hostname; id'`, not the `pi-roam` container's.
+- A session elsewhere (no project, or another place) has only `codemode` and `handoff`: no
+  `bash`, `read`, `write`, `edit`, or `pi__terminals__tools__*`.
+- In the demo place, `pi__control__*` (apply, restart, plugin sources) is refused: it needs Work
+  on This device.
+- The sandbox holds no credentials:
+
+    ```sh
+    docker compose -f deploy/compose.example.yaml exec sandbox env
+    docker compose -f deploy/compose.example.yaml exec -u agent sandbox \
+      grep -rIlE 'sk-ant-|BEGIN [A-Z ]*PRIVATE KEY' /home/agent /tmp /etc
+    ```
+
+- Egress is allowlisted: from the sandbox, `curl https://registry.npmjs.org/` answers `200` and
+  `curl https://example.com/` fails with `CONNECT tunnel failed, response 403`.
+
+### Post-quantum SSH transport
+
+`pi.ssh` spawns the `pi-roam` container's system `ssh` (OpenSSH 10.0p2), which offers
+`mlkem768x25519-sha256` first. `deploy/sandbox/sshd_config` accepts only the hybrid post-quantum
+key exchange `mlkem768x25519-sha256` and 256-bit ciphers
+(`chacha20-poly1305@openssh.com`, `aes256-gcm@openssh.com`), so a client without them cannot
+connect (`ssh -o KexAlgorithms=curve25519-sha256` from `pi-roam` fails with "no matching key
+exchange method found"). To read the negotiated exchange, run `sshd` at `LogLevel DEBUG1` (add
+`command: ["-o", "LogLevel=DEBUG1"]` to the `sandbox` service in an override file), run **Test
+connection**, and read its log:
+
+```sh
+docker compose -f deploy/compose.example.yaml logs sandbox | grep 'kex: '
+```
+
+```text
+debug1: kex: algorithm: mlkem768x25519-sha256 [preauth]
+debug1: kex: host key algorithm: ssh-ed25519 [preauth]
+debug1: kex: client->server cipher: chacha20-poly1305@openssh.com MAC: <implicit> compression: none [preauth]
+debug1: kex: server->client cipher: chacha20-poly1305@openssh.com MAC: <implicit> compression: none [preauth]
+```
+
+The key exchange is post-quantum hybrid (ML-KEM-768 with X25519). Authentication is not: OpenSSH
+has no post-quantum signature algorithm, so the host key and Pi's key are Ed25519. A future
+quantum attacker could not decrypt recorded sessions, but could forge a live sign-in; keep the
+sandbox on the private `sandbox-net` only and never publish port `2222`.
