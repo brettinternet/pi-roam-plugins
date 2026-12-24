@@ -61,7 +61,8 @@ container network only.
 - [ ] task ci passes on the final commit
 - [x] Every checked acceptance criterion has evidence naming the verification command and its result
   Evidence: AC #1-#6 each name the verification command or UI step and its observed result.
-- [ ] No test was deleted, skipped, or weakened
+- [x] No test was deleted, skipped, or weakened
+  Evidence: git show 90eca25 --stat: no test files touched.
 - [ ] User-visible behavior changes are reflected in README.md or docs/ in the same change
 - [ ] No hostname, domain, token, or other private value is committed; examples use placeholders such as roam.example.com
 
