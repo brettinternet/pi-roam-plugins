@@ -1,7 +1,7 @@
 ---
 id: ROAM-19
 title: Test Roam subagents and agent-to-agent delegation from the Assistant
-status: in-progress
+status: done
 labels: [assistant]
 blocked_by: [ROAM-6, ROAM-10, ROAM-14]
 created: 2026-12-23T06:27:49Z
