@@ -128,6 +128,20 @@ Low-urgency `monitor` events now wait in the digest queue; at 06:55 the queue fl
 input listing every event, and an empty queue sends nothing. High-urgency events still arrive
 immediately.
 
+## Delegating research and coding
+
+The Assistant has no shell, but it can hand work off with Pi Roam's built-in tools (see
+[findings](findings.md#subagents-and-agent-to-agent)):
+
+- **Research:** ask it to start a subagent (`pi__subagents__tools__spawn`) on a stronger model
+  without waiting. The subagent gets the Assistant's tools and memory, never a shell, and its
+  report comes back to the Assistant while the conversation stays usable.
+- **Coding:** make a project on the sandbox machine (see
+  [Agent sandbox machine](deploy.md#agent-sandbox-machine)) and start a session there. The
+  Assistant reaches it with `pi__agent_to_agent__messages__send`, `__answer`, and `__stop`; the
+  sandbox session writes back to it only as a reply. Keep the Assistant session Private (its inbox
+  takes replies only) and do not make its agents Admin on the sandbox project.
+
 ## Event Ingestion
 
 External monitors, home automation, CI pipelines, and backup scripts send events to the Assistant
