@@ -5,7 +5,7 @@ status: in-progress
 labels: [assistant]
 blocked_by: [ROAM-6, ROAM-10, ROAM-14]
 created: 2026-12-23T06:27:49Z
-updated: 2026-12-24T20:35:04Z
+updated: 2026-12-24T21:03:11Z
 ---
 
 ### Why
@@ -49,7 +49,8 @@ shell-less Assistant session.
 
 ## Definition of done
 
-- [ ] task ci passes on the final commit
+- [x] task ci passes on the final commit
+  Evidence: Independent verifier: mise exec -- task ci exit 0 in a clean clone of this commit outside .worktrees/ (security, check:code, check:scripts, check:format, test:server 27 pass, test:page 7 pass, test:tooling 6 pass). Inside the worktree task ci fails at check:code because biome.json includes '!**/.worktrees', which ignores every file there.
 - [x] Every checked acceptance criterion has evidence naming the verification command and its result
   Evidence: AC #1-#4 each name the verification (live stack transcript steps, tool calls, docker exec, doc read) and observed result.
 - [x] No test was deleted, skipped, or weakened
