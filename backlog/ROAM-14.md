@@ -4,7 +4,7 @@ title: Move agent shells to a credential-free sandbox machine
 status: in-progress
 labels: [deploy, multiplayer]
 created: 2026-12-23T05:17:34Z
-updated: 2026-12-24T19:39:21Z
+updated: 2026-12-24T19:39:22Z
 ---
 
 ### Why
@@ -49,7 +49,8 @@ container network only.
   Evidence: Global Settings > New here > SSH host: Host sandbox, Port 2222, User agent, Pi's key (public key supplied via ROAM_SANDBOX_AUTHORIZED_KEYS). Test connection showed first-contact fingerprint ssh-ed25519 SHA256:P0Vy... matching docker exec sandbox ssh-keygen -lf /etc/ssh/sandbox/ssh_host_ed25519_key.pub; after Trust this key all four steps passed: Reach the host (172.24.0.4:2222), Host key (matches trusted), Sign in, Pi on the host (linux aarch64, /home/agent, 1 ms). Made; Status: Ready. Re-ran Test connection from the host Settings on the final image (ML-KEM-only kex, trimmed caps): all four steps passed again.
 - [x] A session in the demo place runs its commands in the sandbox. Verify: ask the agent for hostname and id and compare with docker exec on both containers
   Evidence: Demo project (folder ~/demo on agent@sandbox; This device Disable here; Coding+Terminal tools Override here all on). Final-image session: bash "hostname; id; pwd" -> 2759810fb353 / uid=1001(agent) / /home/agent/demo; docker exec roam14-sandbox-1 hostname -> 2759810fb353, docker exec -u agent sandbox id -> uid=1001(agent); docker exec roam14-pi-roam-1 hostname -> 9ed76ccf8c90 (uid=1000 node). Terminal tool open in demo session also printed the sandbox hostname and agent; npm view left-pad version -> 1.3.0 through egress proxy; pi__control__plugins refused ("need Work on This device").
-- [ ] No session gets a shell or terminal on This device. Verify: a session outside the demo place has neither bash nor terminal__* tools, and both pi.tools.coding and pi.terminals.tools (or This device) are disabled at Global
+- [x] No session gets a shell or terminal on This device. Verify: a session outside the demo place has neither bash nor terminal__* tools, and both pi.tools.coding and pi.terminals.tools (or This device) are disabled at Global
+  Evidence: deploy/config/pi.json kinds["pi.tools.coding"].value.disabled = read,write,edit,bash,manage (pi-roam config check: applied, exit 0); Global Settings shows Coding tools "Default from pi.json: disabled" with all 5 switches off, and Terminal tools all 7 switches off (set in Settings: terminal tools take no pi.json value, documented in docs/deploy.md). New no-project session on This device: direct tools = codemode, handoff only; codemode Object.keys(tools).filter(/^(bash|read|write|edit)$|terminals|tools__coding/) -> []. Demo place additionally disables This device.
 - [ ] The sandbox holds no credentials. Verify: docker exec SANDBOX env and a search of its filesystem show no token, key or Pi data directory
 - [ ] docs/deploy.md records the SSH key exchange negotiated with the sandbox and whether it is post-quantum hybrid. Verify: read the server-side sshd debug log for the kex line
 
