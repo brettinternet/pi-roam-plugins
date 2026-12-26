@@ -49,7 +49,13 @@ RUN set -eu; \
 # - /backup: owned by non-root user, mode 0700 (local folder backup target, outside /data)
 # - /config/pi/server/default: owned by root, mode 0755 (read-only config mount; not group/other writable)
 RUN install -d -o node -g node -m 0700 /data /backup \
-    && install -d -o root -g root -m 0755 /config /config/pi/server/default
+    && install -d -o root -g root -m 0755 /config /config/pi/server/default /etc/pi-roam /plugins
+
+# Bundle the loopback bridge and workspace plugins so the image is self-contained
+# (deployments may still bind-mount over /plugins or /etc/pi-roam/loopback-bridge.mjs).
+COPY --chown=root:root deploy/loopback-bridge.mjs /etc/pi-roam/loopback-bridge.mjs
+COPY --chown=root:root package.json /plugins/package.json
+COPY --chown=root:root plugins/ /plugins/plugins/
 
 ENV XDG_CONFIG_HOME=/config \
     XDG_DATA_HOME=/data \

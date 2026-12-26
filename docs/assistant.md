@@ -89,7 +89,7 @@ place's Settings (see `plugins/memory/README.md`).
 
 1. Open **Settings** on the **Assistant** place and choose **New here → Schedule**.
 2. Rename it **Morning briefing**, keep **Cron**, and enter `0 7 * * *` with your IANA timezone
-   (prefilled from the browser, for example `America/Denver`).
+   (prefilled from the browser, for example `America/New_York`).
 3. Enter the prompt, naming the MCP tools to call:
 
     ```text

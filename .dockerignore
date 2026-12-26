@@ -1,4 +1,10 @@
-# Only package.json and bun.lock are needed to pin and verify @earendil-works/pi-roam.
+# Allow only the files needed to verify/install @earendil-works/pi-roam and
+# bundle the workspace plugins and loopback bridge into the runtime image.
 *
 !package.json
 !bun.lock
+!deploy/loopback-bridge.mjs
+!plugins/
+!plugins/**
+plugins/*/test/
+plugins/*/node_modules/
