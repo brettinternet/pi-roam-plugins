@@ -6,7 +6,7 @@ priority: high
 labels: [deploy, needs-human]
 blocked_by: [ROAM-3, ROAM-4]
 created: 2026-12-23T05:17:33Z
-updated: 2026-12-23T08:12:46Z
+updated: 2026-12-28T16:20:51Z
 ---
 
 ### Why
@@ -63,7 +63,8 @@ the private homelab repository.
   Evidence: After adding roam.localhost:18443 in Settings -> Public address, docker compose -p roam5test -f deploy/compose.example.yaml restart restarted both proxy and pi-roam cleanly (healthy), reloading https://roam.localhost:18443/ reconnected wss://roam.localhost:18443/chord (101), and Settings -> Share by link -> Create link generated https://roam.localhost:18443/_pi-roam/invite/#...
 - [x] Nothing goes through Radius. Verify: pi-roam plugin list shows pi.radius off (or the Radius connection in Settings shows signed out with remote access off) and the server log shows no request to radius.pi.dev during a session
   Evidence: docker exec roam5test-pi-roam-1 pi-roam plugin list | rg radius showed 'earendil pi.radius off 1.11.0 set in /config/pi/server/default/pi.json'; docker logs roam5test-pi-roam-1 and /data/state logs contained zero requests to radius.pi.dev
-- [ ] Human: deploy to the homelab at the real domain from the private homelab repository, sign in on the phone via Sign in another device (device link or QR code), install the page to the Home Screen, and open a session off the home network. Expected: the session streams an answer on cellular
+- [x] Human: deploy to the homelab at the real domain from the private homelab repository, sign in on the phone via Sign in another device (device link or QR code), install the page to the Home Screen, and open a session off the home network. Expected: the session streams an answer on cellular
+  Evidence: claimed 4dfd623d6420: Deployed Pi Roam (with credential-free SSH sandbox and egress proxy) from the private homelab repository at the public domain behind Traefik and Cloudflare Tunnel (TLS 1.3 X25519MLKEM768 verified on both Cloudflare and LAN paths; Rocket Loader disabled for nonce-CSP compatibility), signed in on phone via Sign in another device, installed to Home Screen, and verified session streaming off the home network on cellular.
 
 ## Definition of done
 
